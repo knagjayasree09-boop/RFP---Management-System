@@ -1,0 +1,17 @@
+  function showReqForm(index) {
+    const categories = [
+      { id: "frontend", label: "Frontend (UI Frameworks / Libraries)", options: ["React.js","Angular","Vue.js","Next.js","Svelte","Ember.js","Backbone.js"] },
+      { id: "backend", label: "Backend (Server Frameworks)", options: ["Express.js (Node.js)","Django (Python)","Flask (Python)","FastAPI (Python)","Spring Boot (Java)","ASP.NET Core (C#)","Ruby on Rails (Ruby)","Laravel (PHP)","Koa (Node.js)","Hapi.js (Node.js)"] },
+      { id: "runtime", label: "Runtime Environment", options: ["Node.js","Deno","Bun"] },
+      { id: "db", label: "Databases (SQL & NoSQL)", options: ["MongoDB","MySQL","PostgreSQL","SQLite","Oracle","MariaDB","Firebase Firestore","CouchDB","Cassandra","Redis","DynamoDB"] },
+      { id: "auth", label: "Authentication & Security", options: ["Firebase Auth","Passport.js","JWT (JSON Web Token)","OAuth 2.0","Auth0","Okta","Keycloak","AWS Cognito","Spring Security","Django Auth"] },
+      { id: "css", label: "Styling / CSS Frameworks", options: ["Bootstrap","Tailwind CSS","Material UI","Bulma","Foundation","Semantic UI","Ant Design","Chakra UI"] },
+      { id: "api", label: "APIs (Communication)", options: ["REST API","GraphQL","gRPC","WebSockets"] },
+      { id: "build", label: "Build Tools & Bundlers", options: ["Webpack","Babel","Vite","Parcel","Rollup","Gulp","Grunt","Angular CLI"] },
+      { id: "hosting", label: "Hosting / Deployment", options: ["Netlify","Vercel","Firebase Hosting","GitHub Pages","Heroku","AWS (EC2, S3, Amplify)","Google Cloud","Microsoft Azure","DigitalOcean","Render"] },
+      { id: "vcs", label: "Version Control", options: ["Git","GitHub","GitLab","Bitbucket"] },
+      { id: "pkg", label: "Package Managers", options: ["npm","Yarn","pnpm","Pip (Python)","Maven (Java)","Gradle (Java)","Composer (PHP)"] },
+      { id: "container", label: "Containerization & Orchestration", options: ["Docker","Kubernetes","OpenShift"] },
+      { id: "cicd", label: "CI/CD Tools", options: ["GitHub Actions","GitLab CI/CD","Jenkins","CircleCI","Travis CI","Azure DevOps"] },
+      { id: "monitor", label: "Monitoring & Logging", options: ["Prometheus","Grafana","ELK Stack","Datadog","New Relic","Sentry"] }
+    ];

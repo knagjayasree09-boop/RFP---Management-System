@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qualitative Analyst Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+  <style>
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body { font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f4f6f9; display:flex; min-height:100vh; }
+    .sidebar { width:250px; background:#1e2a38; color:white; display:flex; flex-direction:column; justify-content:space-between; position:fixed; height:100vh; }
+    .nav-section { padding-top:30px; display:flex; flex-direction:column; }
+    .sidebar h2 { text-align:center; margin-bottom:30px; font-size:22px; font-weight:900; padding:0 20px; }
+    .sidebar a { display:block; color:white; padding:15px 20px; text-decoration:none; font-size:16px; }
+    .sidebar a.active { background:#324a5f; }
+    .logout-link { margin-bottom:20px; }
+    .main-content { margin-left:270px; padding:40px 30px; flex-grow:1; width:calc(100% - 270px); }
+    .section { display:none; }
+    .section.active { display:block; animation:fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+    .card { background:white; border-radius:10px; padding:25px; margin-bottom:25px; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+    h1 { color:#1e2a38; margin-bottom:25px; font-size:26px; display:flex; justify-content:space-between; align-items:center;}
+    h3 { margin-bottom:10px; color:#1b2a4e; }
+    .profile-img { width:100px; height:100px; border-radius:50%; object-fit:cover; margin-bottom:15px; }
+    .profile-info { text-align:center; }
+    button { padding:8px 14px; background:#1e2a38; color:white; border:none; border-radius:6px; cursor:pointer; font-size:14px; }
+    button:hover { background:#324a5f; }
+    .modal { display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background:rgba(0,0,0,0.5); }
+    .modal-content { background:white; margin:5% auto; padding:30px; border-radius:10px; width:80%; max-width:700px; text-align:center; box-shadow:0 4px 8px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto; }
+    .modal-content h3 { margin-bottom:20px; color:#333; }
+    .modal-buttons { display:flex; justify-content:space-around; gap:10px; margin-top:20px; flex-wrap:wrap; }
+    .confirm { background:#1e2a38; color:white; }
+    .cancel { background:#bdc3c7; color:#333; }
+    .project-card { background:#fff; border:1px solid #d0d7e6; border-radius:10px; padding:20px; margin-bottom:15px; box-shadow:0 3px 8px rgba(0,0,0,0.08); }
+    .project-card h3 { margin:0; font-size:20px; color:#1b2a4e; }
+    .project-card p { margin:8px 0; font-size:15px; color:#444; }
+    .add-btn { margin-top:10px; padding:8px 14px; font-size:14px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+    th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+    th { background:#f1f1f1; }
+    .edit-btn { background:#ffc107; color:#000; }
+    .send-btn { background:#28a745; color:white; }
+    .delete-btn { background:#dc3545; color:white; }
+    .hours-people { display:flex; gap:10px; margin-top:5px; justify-content:center; }
+    .tool-group { margin-bottom:20px; }
+    .add-btn { background:#007bff; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; }
+  .add-btn:hover { filter:brightness(.95); }
+
+  /* ==============================
+   Profile Section - Modern Professional
+============================== */
+#profile {
+  background: linear-gradient(135deg, #ffffff, #f9fbfd);
+  padding: 50px 45px;
+  border-radius: 24px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+  max-width: 850px;
+  margin: 40px auto;
+  animation: fadeIn 0.5s ease-in-out;
+  border: 1px solid rgba(200, 210, 225, 0.6);
+  backdrop-filter: blur(8px);
+  position: relative;
+}
+
+/* Section Title */
+#profile h2 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #2c3e50;
+  text-align: center;
+  margin-bottom: 40px;
+  position: relative;
+  letter-spacing: 0.5px;
+}
+
+#profile h2::after {
+  content: "";
+  display: block;
+  width: 70px;
+  height: 4px;
+  background: linear-gradient(90deg, #3498db, #8e44ad);
+  margin: 14px auto 0;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(52,152,219,0.4);
+}
+
+/* Profile Details Card */
+#profile p {
+  font-size: 16px;
+  margin: 18px 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #fdfefe, #f7f9fb);
+  transition: all 0.35s ease;
+  border: 1px solid rgba(220, 230, 240, 0.9);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Hover effect with subtle shine */
+#profile p:hover {
+  background: linear-gradient(135deg, #eef5fb, #ffffff);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+#profile p::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -60px;
+  width: 50px; height: 100%;
+  background: linear-gradient(90deg, rgba(255,255,255,0.25), transparent);
+  transform: skewX(-20deg);
+  transition: 0.6s;
+}
+
+#profile p:hover::before {
+  left: 120%;
+}
+
+/* Labels */
+#profile p strong {
+  width: 180px;
+  min-width: 180px;
+  font-weight: 600;
+  color: #34495e;
+  font-size: 15px;
+}
+
+/* Values */
+#profile span {
+  flex-grow: 1;
+  color: #2c3e50;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="nav-section">
+    <h2>Qualitative Analyst's Dashboard</h2>
+    <a href="#" class="nav-link active" onclick="showSection(event,'home')"><i class="fas fa-home"></i> Home</a>
+    <a href="#" class="nav-link" onclick="showSection(event,'profile')"><i class="fas fa-user-circle"></i> Profile</a>
+    <a href="#" class="nav-link" onclick="showSection(event,'methods')"><i class="fas fa-search"></i> Analysis Methods</a>
+    <a href="#" class="nav-link" onclick="showSection(event,'projects')"><i class="fas fa-folder-open"></i> Project Details</a>
+  </div>
+  <a href="#" class="nav-link logout-link" onclick="openLogoutModal()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<div class="main-content">
+  <!-- Home Section -->
+<div id="home" class="section active">
+  <h1>Welcome, Qualitative Analyst</h1>
+  <div class="card" id="summaryCards" style="display:grid; gap:20px; grid-template-columns:repeat(auto-fit, minmax(250px,1fr));">
+    <!-- Summary cards will be injected here -->
+  </div>
+</div>
+
+
+  <!-- Profile Section -->
+<div id="profile" class="section">
+  <h2>Profile</h2>
+  <p><strong>Name:</strong> <span id="profileName"></span></p>
+  <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+  <p><strong>Contact:</strong> <span id="profileContact"></span></p>
+  <p><strong>Location:</strong> <span id="profileLocation"></span></p>
+  <p><strong>DOB:</strong> <span id="profileDob"></span></p>
+  <p><strong>Gender:</strong> <span id="profileGender"></span></p>
+  <p><strong>Qualification:</strong> <span id="profileQualification"></span></p>
+  <p><strong>Company:</strong> <span id="profileCompany"></span></p>
+  <p><strong>Branch:</strong> <span id="profileBranch"></span></p>
+  <p><strong>Designation:</strong> <span id="profileDesignation"></span></p>
+
+  <div style="text-align:center; margin-top:20px;">
+    <button onclick="enableProfileEdit()">Edit Profile</button>
+  </div>
+</div>
+
+  <!-- Analysis Methods Section -->
+  <div id="methods" class="section">
+    <div class="card">
+      <div id="qaProjectList"></div>
+    </div>
+  </div>
+
+  <!-- Project Details Section -->
+  <div id="projects" class="section">
+    <h1>
+      Project Details
+      <button onclick="downloadReport()" style="padding:6px 12px; font-size:14px; background:#007bff; color:white; border-radius:6px; border:none; cursor:pointer;">
+        <i class="fas fa-download"></i> Download Report
+      </button>
+    </h1>
+    <div class="card">
+      <div id="qaProjectListProjects"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div id="logoutModal" class="modal">
+  <div class="modal-content">
+    <h3>Are you sure you want to logout?</h3>
+    <div class="modal-buttons">
+      <button class="confirm" onclick="logout()">Yes</button>
+      <button class="cancel" onclick="closeLogoutModal()">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- Requirement Type Modal -->
+<div id="requirementModal" class="modal">
+  <div class="modal-content">
+    <h3>Select Requirement Type</h3>
+    <select id="reqType">
+      <option value="">-- Choose --</option>
+      <option value="manual">Manual Testing</option>
+      <option value="automation">Automation Testing</option>
+      <option value="both">Both</option>
+    </select>
+    <div class="modal-buttons">
+      <button class="confirm" onclick="proceedToDetailForm()">Next</button>
+      <button class="cancel" onclick="closeRequirementModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manual Testing Form -->
+<div id="manualDetailModal" class="modal">
+  <div class="modal-content">
+    <h3>Manual Testing Tools & Techniques</h3>
+    <form id="manualForm">
+      <div class="tool-group">
+        <h3>Test Management</h3>
+        <select name="testManagement">
+          <option value="">--Select Tool--</option>
+          <option>TestRail</option><option>Zephyr</option><option>qTest</option><option>Xray (Jira plugin)</option><option>PractiTest</option><option>TestLink</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Bug / Issue Tracking</h3>
+        <select name="bugTracking">
+          <option value="">--Select Tool--</option>
+          <option>Jira</option><option>Bugzilla</option><option>MantisBT</option><option>Redmine</option><option>YouTrack</option><option>Trac</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Collaboration & Documentation</h3>
+        <select name="collab">
+          <option value="">--Select Tool--</option>
+          <option>Confluence</option><option>Trello</option><option>Asana</option><option>Monday.com</option><option>Microsoft Teams</option><option>Slack</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Exploratory & Session-Based Testing</h3>
+        <select name="exploratory">
+          <option value="">--Select Tool--</option>
+          <option>Testpad</option><option>Xray Exploratory App</option><option>Rapid Reporter</option><option>Session Tester</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button type="button" onclick="submitManualForm()">Save</button>
+        <button type="button" class="cancel" onclick="closeManualDetailModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Automation Testing Form -->
+<div id="automationDetailModal" class="modal">
+  <div class="modal-content">
+    <h3>Automation Testing Tools & Techniques</h3>
+    <form id="automationForm">
+      <div class="tool-group">
+        <h3>UI Automation</h3>
+        <select name="uiAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Selenium</option><option>Cypress</option><option>Playwright</option>
+          <option>Katalon Studio</option><option>TestComplete</option><option>Ranorex</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>API Automation</h3>
+        <select name="apiAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Postman</option><option>RestAssured</option><option>SoapUI</option>
+          <option>Karate</option><option>Newman</option><option>Pact</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Performance & Load Testing</h3>
+        <select name="performanceTesting">
+          <option value="">--Select Tool--</option>
+          <option>Apache JMeter</option><option>Gatling</option><option>LoadRunner</option>
+          <option>Locust</option><option>k6</option><option>BlazeMeter</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Mobile Automation</h3>
+        <select name="mobileAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Appium</option><option>Espresso (Android)</option><option>XCUITest (iOS)</option>
+          <option>Detox (React Native apps)</option><option>Perfecto</option><option>Kobiton</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Security Testing</h3>
+        <select name="securityTesting">
+          <option value="">--Select Tool--</option>
+          <option>OWASP ZAP</option><option>Burp Suite</option><option>Nessus</option>
+          <option>Acunetix</option><option>Veracode</option><option>Fortify</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>CI/CD</h3>
+        <select name="ciCd">
+          <option value="">--Select Tool--</option>
+          <option>Jenkins</option><option>CircleCI</option><option>Bamboo</option>
+          <option>GitLab CI/CD</option><option>Travis CI</option><option>Azure DevOps</option><option>GitHub Actions</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button type="button" onclick="submitAutomationForm()">Save</button>
+        <button type="button" class="cancel" onclick="closeAutomationDetailModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Both Manual + Automation Testing Form -->
+<div id="bothDetailModal" class="modal">
+  <div class="modal-content">
+    <h3>Manual + Automation Testing Tools & Techniques</h3>
+    <form id="bothForm">
+      <!-- Manual Tools -->
+      <div class="tool-group">
+        <h3>Test Management</h3>
+        <select name="testManagement">
+          <option value="">--Select Tool--</option>
+          <option>TestRail</option><option>Zephyr</option><option>qTest</option>
+          <option>Xray (Jira plugin)</option><option>PractiTest</option><option>TestLink</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Bug / Issue Tracking</h3>
+        <select name="bugTracking">
+          <option value="">--Select Tool--</option>
+          <option>Jira</option><option>Bugzilla</option><option>MantisBT</option>
+          <option>Redmine</option><option>YouTrack</option><option>Trac</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Collaboration & Documentation</h3>
+        <select name="collab">
+          <option value="">--Select Tool--</option>
+          <option>Confluence</option><option>Trello</option><option>Asana</option>
+          <option>Monday.com</option><option>Microsoft Teams</option><option>Slack</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Exploratory & Session-Based Testing</h3>
+        <select name="exploratory">
+          <option value="">--Select Tool--</option>
+          <option>Testpad</option><option>Xray Exploratory App</option>
+          <option>Rapid Reporter</option><option>Session Tester</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+
+      <!-- Automation Tools -->
+      <div class="tool-group">
+        <h3>UI Automation</h3>
+        <select name="uiAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Selenium</option><option>Cypress</option><option>Playwright</option>
+          <option>Katalon Studio</option><option>TestComplete</option><option>Ranorex</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>API Automation</h3>
+        <select name="apiAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Postman</option><option>RestAssured</option><option>SoapUI</option>
+          <option>Karate</option><option>Newman</option><option>Pact</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Performance & Load Testing</h3>
+        <select name="performanceTesting">
+          <option value="">--Select Tool--</option>
+          <option>Apache JMeter</option><option>Gatling</option><option>LoadRunner</option>
+          <option>Locust</option><option>k6</option><option>BlazeMeter</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Mobile Automation</h3>
+        <select name="mobileAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Appium</option><option>Espresso (Android)</option><option>XCUITest (iOS)</option>
+          <option>Detox (React Native apps)</option><option>Perfecto</option><option>Kobiton</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Security Testing</h3>
+        <select name="securityTesting">
+          <option value="">--Select Tool--</option>
+          <option>OWASP ZAP</option><option>Burp Suite</option><option>Nessus</option>
+          <option>Acunetix</option><option>Veracode</option><option>Fortify</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>CI/CD</h3>
+        <select name="ciCd">
+          <option value="">--Select Tool--</option>
+          <option>Jenkins</option><option>CircleCI</option><option>Bamboo</option>
+          <option>GitLab CI/CD</option><option>Travis CI</option><option>Azure DevOps</option><option>GitHub Actions</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+
+      <div class="modal-buttons">
+        <button type="button" onclick="submitBothForm()">Save</button>
+        <button type="button" class="cancel" onclick="closeBothDetailModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- <script>
+// Sidebar Navigation
+function showSection(event, sectionId){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+/* -----------------------------
+   Load User Profile
+----------------------------- */
+function loadUserProfile() {
+  const user = JSON.parse(localStorage.getItem("loggedInUser"));
+  if (!user) {
+    alert("No user logged in.");
+    window.location.href = "login.html";
+    return;
+  }
+
+  const profileFields = [
+    "Name", "Email", "Contact", "Location", 
+    "Dob", "Gender", "Qualification", 
+    "Company", "Branch", "Designation"
+  ];
+
+  profileFields.forEach(field => {
+    const el = document.getElementById(`profile${field}`);
+    if (el) el.textContent = user[field.toLowerCase()] || '';
+  });
+}
+
+// Logout
+function openLogoutModal(){ document.getElementById("logoutModal").style.display="block"; }
+function closeLogoutModal(){ document.getElementById("logoutModal").style.display="none"; }
+function logout(){ closeLogoutModal(); window.location.href = "login.html"; }
+
+// Requirement modal
+let currentProjectIndex = null;
+function addRequirement(index){ 
+  currentProjectIndex = index; 
+  document.getElementById("requirementModal").style.display="block"; 
+}
+function closeRequirementModal(){ 
+  document.getElementById("requirementModal").style.display="none"; 
+  document.getElementById("reqType").value=""; 
+}
+function proceedToDetailForm(){
+  const type = document.getElementById("reqType").value;
+  if(!type){ alert("Please select a requirement type"); return; }
+  closeRequirementModal();
+  if (type === "manual") document.getElementById("manualDetailModal").style.display = "block";
+  else if (type === "automation") document.getElementById("automationDetailModal").style.display = "block";
+  else if (type === "both") document.getElementById("bothDetailModal").style.display = "block";
+}
+
+// Close detail modals
+function closeManualDetailModal(){ document.getElementById("manualDetailModal").style.display="none"; }
+function closeAutomationDetailModal(){ document.getElementById("automationDetailModal").style.display="none"; }
+function closeBothDetailModal(){ document.getElementById("bothDetailModal").style.display="none"; }
+
+// Save projects
+function saveProjects(projects) {
+  localStorage.setItem("qaProjects", JSON.stringify(projects));
+  renderProjects();
+}
+
+// Delete project
+function deleteProject(index) {
+  if (confirm("Are you sure you want to delete this project? This action cannot be undone.")) {
+    const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+    qaProjects.splice(index, 1);
+    saveProjects(qaProjects);
+    alert("Project deleted successfully!");
+  }
+}
+
+// Collect form requirements
+function collectRequirements(formId){
+  const form = document.getElementById(formId);
+  const toolGroups = form.querySelectorAll(".tool-group");
+  let requirements = [];
+  toolGroups.forEach(group => {
+    const toolName = group.querySelector("h3").innerText;
+    const selectedTool = group.querySelector("select").value;
+    const hours = group.querySelectorAll("input")[0].value;
+    const people = group.querySelectorAll("input")[1].value;
+    if (selectedTool) requirements.push({ category: toolName, tool: selectedTool, hours, people });
+  });
+  return requirements;
+}
+
+// Submit forms
+function submitManualForm(){
+  const requirements = collectRequirements("manualForm");
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  if (qaProjects[currentProjectIndex]) { qaProjects[currentProjectIndex].requirements = requirements; saveProjects(qaProjects); }
+  closeManualDetailModal(); alert("Manual Testing details saved!");
+}
+function submitAutomationForm(){
+  const requirements = collectRequirements("automationForm");
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  if (qaProjects[currentProjectIndex]) { qaProjects[currentProjectIndex].requirements = requirements; saveProjects(qaProjects); }
+  closeAutomationDetailModal(); alert("Automation Testing details saved!");
+}
+function submitBothForm(){
+  const requirements = collectRequirements("bothForm");
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  if (qaProjects[currentProjectIndex]) { qaProjects[currentProjectIndex].requirements = requirements; saveProjects(qaProjects); }
+  closeBothDetailModal(); alert("Manual + Automation details saved!");
+}
+
+// Send project
+function sendProject(projectIndex){
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects"));
+  const project = qaProjects[projectIndex];
+  let totalHours = 0, totalPeople = 0;
+  if(project.requirements){ project.requirements.forEach(r=>{ totalHours += parseInt(r.hours) || 0; totalPeople += parseInt(r.people) || 0; }); }
+  alert(`Project "${project.project}" sent successfully!\nLast Date: ${project.lastDate || "Not Provided"}\nTotal Hours: ${totalHours}\nTotal People: ${totalPeople}`);
+}
+
+// Download CSV
+function downloadReport() {
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  if (!qaProjects.length) { alert("No projects to download!"); return; }
+  let csvContent = "data:text/csv;charset=utf-8,Project,Company,Last Date,Category,Tool,Hours,People\n";
+  qaProjects.forEach(p => {
+    if (p.requirements && p.requirements.length > 0) {
+      p.requirements.forEach(r => { 
+        csvContent += `"${p.project || ""}","${p.company || ""}","${p.lastDate || ""}","${r.category}","${r.tool}","${r.hours || 0}","${r.people || 0}"\n`; 
+      });
+    } else { 
+      csvContent += `"${p.project || ""}","${p.company || ""}","${p.lastDate || ""}",,,,\n`; 
+    }
+  });
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "QA_Project_Details.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// Render projects
+function renderProjects() {
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  const containerMethods = document.getElementById("qaProjectList");
+  const containerProjects = document.getElementById("qaProjectListProjects");
+
+  containerMethods.innerHTML = "";
+  containerProjects.innerHTML = "";
+
+  if (qaProjects.length === 0) {
+    containerMethods.innerHTML = "<p>No projects found.</p>";
+    containerProjects.innerHTML = "<p>No projects found.</p>";
+    return;
+  }
+
+  qaProjects.forEach((p, index) => {
+    // Prepare requirement summary for Analysis Methods card
+    let reqSummary = "Add Requirements";
+    if (p.requirements && p.requirements.length > 0) {
+      reqSummary = p.requirements.map(r => r.tool ? r.tool : r.category).join(", ");
+    }
+
+    // Analysis Methods card
+    // Analysis Methods card
+const cardMethods = document.createElement("div");
+cardMethods.classList.add("project-card");
+cardMethods.innerHTML = `
+  <h3>${p.project || "Untitled Project"} 
+      <span style="font-size:14px; color:#666;">(${p.company || "N/A"})</span>
+  </h3>
+  <p><strong>Last Date:</strong> ${p.lastDate || "Not Provided"}</p>
+  <p><strong>Requirements:</strong> ${reqSummary}</p>
+  <button class="add-btn" onclick="addRequirement(${index})">Add Requirements</button>
+`;
+containerMethods.appendChild(cardMethods);
+
+
+    // Project Details card (table remains)
+    const cardProjects = document.createElement("div");
+    cardProjects.classList.add("project-card");
+    let reqHTMLProjects = "<p>No requirements added yet</p>";
+    let totalHours = 0, totalPeople = 0;
+
+    if (p.requirements && p.requirements.length > 0) {
+      reqHTMLProjects = `<table><thead><tr><th>Category</th><th>Tool</th><th>Hours</th><th>People</th></tr></thead><tbody>`;
+      p.requirements.forEach((r) => {
+        const hours = parseInt(r.hours) || 0;
+        const people = parseInt(r.people) || 0;
+        totalHours += hours;
+        totalPeople += people;
+        reqHTMLProjects += `<tr><td>${r.category}</td><td>${r.tool}</td><td>${hours}</td><td>${people}</td></tr>`;
+      });
+      reqHTMLProjects += `</tbody></table>
+        <p style="margin-top:10px; font-weight:bold;">Total Hours: ${totalHours}, Total People: ${totalPeople}</p>`;
+    }
+
+    cardProjects.innerHTML = `
+      <h3>${p.project || "Untitled Project"} <span style="font-size:14px; color:#666;">(${p.company || "N/A"})</span></h3>
+      <p><strong>Last Date:</strong> ${p.lastDate || "Not Provided"}</p>
+      ${reqHTMLProjects}
+      <div class="modal-buttons" style="justify-content:flex-end; margin-top:10px;">
+        <button class="edit-btn" onclick="addRequirement(${index})">Edit</button>
+        <button class="send-btn" onclick="sendProject(${index})">Send</button>
+        <button class="cancel" onclick="deleteProject(${index})">Delete</button>
+      </div>
+    `;
+    containerProjects.appendChild(cardProjects);
+  });
+}
+
+// Init
+window.onload = function() {
+  if (!localStorage.getItem("qaProjects")) {
+    localStorage.setItem("qaProjects", JSON.stringify([{project:"Project Alpha", company:"ABC Corp", lastDate:"2025-09-30"}]));
+  }
+  renderProjects();
+};
+</script>  -->
+
+
+<script>
+// -----------------------------
+// Sidebar Navigation
+// -----------------------------
+function showSection(event, sectionId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// -----------------------------
+// Load User Profile
+// -----------------------------
+function loadUserProfile() {
+  const user = JSON.parse(localStorage.getItem("loggedInUser"));
+  if (!user) {
+    alert("No user logged in.");
+    window.location.href = "login.html";
+    return;
+  }
+
+  const profileFields = [
+    "name", "email", "contact", "location", 
+    "dob", "gender", "qualification", 
+    "company", "branch", "designation"
+  ];
+
+  profileFields.forEach(field => {
+    const el = document.getElementById(`profile${field.charAt(0).toUpperCase() + field.slice(1)}`);
+    if (el) el.textContent = user[field] || '';
+  });
+}
+
+// -----------------------------
+// Logout
+// -----------------------------
+function openLogoutModal() { document.getElementById("logoutModal").style.display = "block"; }
+function closeLogoutModal() { document.getElementById("logoutModal").style.display = "none"; }
+function logout() {
+  localStorage.removeItem("loggedInUser");
+  closeLogoutModal();
+  window.location.href = "login.html";
+}
+
+// -----------------------------
+// Requirement Modal
+// -----------------------------
+let currentProjectIndex = null;
+function addRequirement(index) {
+  currentProjectIndex = index;
+  document.getElementById("requirementModal").style.display = "block";
+}
+function closeRequirementModal() {
+  document.getElementById("requirementModal").style.display = "none";
+  document.getElementById("reqType").value = "";
+}
+function proceedToDetailForm() {
+  const type = document.getElementById("reqType").value;
+  if (!type) { alert("Please select a requirement type"); return; }
+  closeRequirementModal();
+  if (type === "manual") document.getElementById("manualDetailModal").style.display = "block";
+  else if (type === "automation") document.getElementById("automationDetailModal").style.display = "block";
+  else if (type === "both") document.getElementById("bothDetailModal").style.display = "block";
+}
+
+// Close detail modals
+function closeManualDetailModal() { document.getElementById("manualDetailModal").style.display = "none"; }
+function closeAutomationDetailModal() { document.getElementById("automationDetailModal").style.display = "none"; }
+function closeBothDetailModal() { document.getElementById("bothDetailModal").style.display = "none"; }
+
+// -----------------------------
+// Save / Delete Projects
+// -----------------------------
+function saveProjects(projects) {
+  localStorage.setItem("qaProjects", JSON.stringify(projects));
+  renderProjects();
+}
+
+function deleteProject(index) {
+  if (confirm("Are you sure you want to delete this project? This action cannot be undone.")) {
+    const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+    qaProjects.splice(index, 1);
+    saveProjects(qaProjects);
+    alert("Project deleted successfully!");
+  }
+}
+
+// -----------------------------
+// Collect Form Requirements
+// -----------------------------
+function collectRequirements(formId) {
+  const form = document.getElementById(formId);
+  const toolGroups = form.querySelectorAll(".tool-group");
+  let requirements = [];
+  toolGroups.forEach(group => {
+    const toolName = group.querySelector("h3").innerText;
+    const selectedTool = group.querySelector("select").value;
+    const hours = group.querySelectorAll("input")[0].value;
+    const people = group.querySelectorAll("input")[1].value;
+    if (selectedTool) requirements.push({ category: toolName, tool: selectedTool, hours, people });
+  });
+  return requirements;
+}
+
+// -----------------------------
+// Submit Requirement Forms
+// -----------------------------
+function submitManualForm() {
+  const requirements = collectRequirements("manualForm");
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  if (qaProjects[currentProjectIndex]) {
+    qaProjects[currentProjectIndex].requirements = requirements;
+    saveProjects(qaProjects);
+  }
+  closeManualDetailModal(); alert("Manual Testing details saved!");
+}
+
+function submitAutomationForm() {
+  const requirements = collectRequirements("automationForm");
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  if (qaProjects[currentProjectIndex]) {
+    qaProjects[currentProjectIndex].requirements = requirements;
+    saveProjects(qaProjects);
+  }
+  closeAutomationDetailModal(); alert("Automation Testing details saved!");
+}
+
+function submitBothForm() {
+  const requirements = collectRequirements("bothForm");
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  if (qaProjects[currentProjectIndex]) {
+    qaProjects[currentProjectIndex].requirements = requirements;
+    saveProjects(qaProjects);
+  }
+  closeBothDetailModal(); alert("Manual + Automation details saved!");
+}
+
+// -----------------------------
+// Send Project
+// -----------------------------
+function sendProject(projectIndex) {
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects"));
+  const project = qaProjects[projectIndex];
+  let totalHours = 0, totalPeople = 0;
+  if (project.requirements) project.requirements.forEach(r => {
+    totalHours += parseInt(r.hours) || 0;
+    totalPeople += parseInt(r.people) || 0;
+  });
+  alert(`Project "${project.project}" sent successfully!\nLast Date: ${project.lastDate || "Not Provided"}\nTotal Hours: ${totalHours}\nTotal People: ${totalPeople}`);
+}
+
+// -----------------------------
+// Download CSV
+// -----------------------------
+function downloadReport() {
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  if (!qaProjects.length) { alert("No projects to download!"); return; }
+
+  let csvContent = "data:text/csv;charset=utf-8,Project,Company,Last Date,Category,Tool,Hours,People\n";
+  qaProjects.forEach(p => {
+    if (p.requirements && p.requirements.length > 0) {
+      p.requirements.forEach(r => {
+        csvContent += `"${p.project || ""}","${p.company || ""}","${p.lastDate || ""}","${r.category}","${r.tool}","${r.hours || 0}","${r.people || 0}"\n`;
+      });
+    } else {
+      csvContent += `"${p.project || ""}","${p.company || ""}","${p.lastDate || ""}",,,,\n`;
+    }
+  });
+
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "QA_Project_Details.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// -----------------------------
+// Render Projects
+// -----------------------------
+function renderProjects() {
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  const containerMethods = document.getElementById("qaProjectList");
+  const containerProjects = document.getElementById("qaProjectListProjects");
+
+  containerMethods.innerHTML = "";
+  containerProjects.innerHTML = "";
+
+  if (qaProjects.length === 0) {
+    containerMethods.innerHTML = "<p>No projects found.</p>";
+    containerProjects.innerHTML = "<p>No projects found.</p>";
+    return;
+  }
+
+  qaProjects.forEach((p, index) => {
+    // Requirement summary for Methods card
+    let reqSummary = "Add Requirements";
+    if (p.requirements && p.requirements.length > 0) {
+      reqSummary = p.requirements.map(r => r.tool ? r.tool : r.category).join(", ");
+    }
+
+    // Methods Card
+    const cardMethods = document.createElement("div");
+    cardMethods.classList.add("project-card");
+    cardMethods.innerHTML = `
+      <h3>${p.project || "Untitled Project"} <span style="font-size:14px; color:#666;">(${p.company || "N/A"})</span></h3>
+      <p><strong>Last Date:</strong> ${p.lastDate || "Not Provided"}</p>
+      <p><strong>Requirements:</strong> ${reqSummary}</p>
+      <button class="add-btn" onclick="addRequirement(${index})">Add Requirements</button>
+    `;
+    containerMethods.appendChild(cardMethods);
+
+    // Project Details Card
+    const cardProjects = document.createElement("div");
+    cardProjects.classList.add("project-card");
+    let reqHTMLProjects = "<p>No requirements added yet</p>";
+    let totalHours = 0, totalPeople = 0;
+
+    if (p.requirements && p.requirements.length > 0) {
+      reqHTMLProjects = `<table><thead><tr><th>Category</th><th>Tool</th><th>Hours</th><th>People</th></tr></thead><tbody>`;
+      p.requirements.forEach(r => {
+        const hours = parseInt(r.hours) || 0;
+        const people = parseInt(r.people) || 0;
+        totalHours += hours;
+        totalPeople += people;
+        reqHTMLProjects += `<tr><td>${r.category}</td><td>${r.tool}</td><td>${hours}</td><td>${people}</td></tr>`;
+      });
+      reqHTMLProjects += `</tbody></table>
+        <p style="margin-top:10px; font-weight:bold;">Total Hours: ${totalHours}, Total People: ${totalPeople}</p>`;
+    }
+
+    cardProjects.innerHTML = `
+      <h3>${p.project || "Untitled Project"} <span style="font-size:14px; color:#666;">(${p.company || "N/A"})</span></h3>
+      <p><strong>Last Date:</strong> ${p.lastDate || "Not Provided"}</p>
+      ${reqHTMLProjects}
+      <div class="modal-buttons" style="justify-content:flex-end; margin-top:10px;">
+        <button class="edit-btn" onclick="addRequirement(${index})">Edit</button>
+        <button class="send-btn" onclick="sendProject(${index})">Send</button>
+        <button class="cancel" onclick="deleteProject(${index})">Delete</button>
+      </div>
+    `;
+    containerProjects.appendChild(cardProjects);
+  });
+}
+
+// -----------------------------
+// Initialize on window load
+// -----------------------------
+window.onload = function() {
+  loadUserProfile();
+
+  if (!localStorage.getItem("qaProjects")) {
+    localStorage.setItem("qaProjects", JSON.stringify([{ project: "Project Alpha", company: "ABC Corp", lastDate: "2025-09-30" }]));
+  }
+  renderProjects();
+};
+</script>
+
+</body>
+</html>

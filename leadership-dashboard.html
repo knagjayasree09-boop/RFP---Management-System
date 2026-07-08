@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Leadership Dashboard</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+
+  <!-- SheetJS (Excel Export) -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f4f6f9;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 250px;
+  background-color: #1e2a38;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: fixed;
+  height: 100vh;
+}
+.nav-section { padding-top: 30px; display: flex; flex-direction: column; }
+.sidebar h2 { text-align: center; margin-bottom: 30px; font-size: 22px; font-weight: 700; padding: 0 20px; }
+.sidebar a { display: block; color: white; padding: 15px 35px; text-decoration: none; transition: background 0.3s; font-size: 16px; }
+.sidebar a:hover, .sidebar a.active { background-color: #324a5f; }
+.logout-link { margin-bottom: 20px; padding-left: 35px; }
+
+/* Main */
+.main-content { margin-left: 250px; padding: 40px 30px; flex-grow: 1; }
+.section { display: none; }
+.section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.card { background: white; border-radius: 10px; padding: 25px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+h1 { color: #1e2a38; margin-bottom: 25px; display:flex; justify-content:space-between; align-items:center; }
+h3 { color: #1e2a38; margin-bottom: 10px; }
+
+/* Cards for Projects */
+.cards-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.project-card {
+  background: #1e2a38; 
+  border-radius: 16px; 
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15); 
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex; 
+  flex-direction: column; 
+  color: #fff;
+}
+.project-card:hover { transform: translateY(-6px); box-shadow: 0 12px 28px rgba(0,0,0,0.25); }
+.project-header { 
+  background: linear-gradient(135deg, #34495e, #1e2a38); 
+  padding: 14px 20px; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  color: #fff; 
+}
+.project-header h3 { 
+  margin: 0; 
+  font-size: 18px; 
+  font-weight: 700; 
+  color: #fff; /* ensure header text is white */
+}
+.status-badge { padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; text-transform: uppercase; color: #fff; }
+.status-approved { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+.status-rejected { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.status-pending { background: linear-gradient(135deg, #f39c12, #f1c40f); }
+
+.project-body { 
+  padding: 20px; 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 12px 20px; 
+  font-size: 14px; 
+}
+.project-body .requirements { 
+  grid-column: 1 / -1; 
+  margin-top: 10px; 
+  font-style: italic; 
+  background: rgba(255,255,255,0.05); 
+  padding: 8px 12px; 
+  border-left: 4px solid #fff; 
+  border-radius: 6px; 
+}
+
+/* Action Buttons */
+.action-buttons { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); }
+.action-buttons button { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.25s ease; display: flex; align-items: center; gap: 5px; color: #fff; }
+.approve-btn { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+.approve-btn:hover { background: linear-gradient(135deg, #219150, #27ae60); }
+.reject-btn { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.reject-btn:hover { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+.delete-btn { background: linear-gradient(135deg, #e67e22, #d35400); } 
+.delete-btn:hover { background: linear-gradient(135deg, #d35400, #e67e22); }
+.send-btn { background: linear-gradient(135deg, #3498db, #2980b9); }
+.send-btn:hover { background: linear-gradient(135deg, #2980b9, #3498db); }
+
+/* Logout Modal */
+.modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+.modal-content { background-color: #fff; margin: 15% auto; padding: 30px; border-radius: 10px; width: 400px; text-align: center; }
+.modal-buttons { display: flex; justify-content: space-around; }
+.modal-buttons button { padding: 10px 20px; font-size: 16px; border: none; border-radius: 5px; cursor: pointer; }
+.confirm { background-color: #e74c3c; color: white; }
+.cancel { background-color: #bdc3c7; color: #333; }
+
+/* Approval Table */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 15px;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+table th, table td {
+  padding: 12px 15px;
+  vertical-align: top;
+  font-size: 14px;
+}
+table th {
+  background: #1e2a38;
+  color: #fff;
+  font-weight: 600;
+  text-align: left;
+}
+table td {
+  background: #ffffff;
+  color: #333;
+}
+table tr:not(:last-child) td {
+  border-bottom: 1px solid #e0e0e0;
+}
+
+/* Status Badge in Table */
+.status-badge-table { 
+  display: inline-block; 
+  padding: 6px 12px; 
+  border-radius: 12px; 
+  font-size: 12px; 
+  font-weight: 600; 
+  color: #000; 
+  background: none; 
+}
+.status-approved-table { 
+  background: #28a745; 
+  color: #fff; 
+}
+
+/* Download Button */
+.download-btn {
+  padding:10px 18px;
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:14px;
+  transition: all 0.3s ease;
+}
+.download-btn:hover { background: linear-gradient(135deg, #2980b9, #3498db); }
+
+/* Search Input */
+#searchCompany { padding:8px 12px; width:250px; border-radius:6px; border:1px solid #ccc; }
+
+/* Table Delete Button */
+table td .delete-btn {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+table td .delete-btn:hover {
+  background: linear-gradient(135deg, #c0392b, #e74c3c);
+}
+
+
+/* ==============================
+   Profile Section - Modern Professional
+============================== */
+#profile {
+  background: linear-gradient(135deg, #ffffff, #f9fbfd);
+  padding: 50px 45px;
+  border-radius: 24px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+  max-width: 850px;
+  margin: 40px auto;
+  animation: fadeIn 0.5s ease-in-out;
+  border: 1px solid rgba(200, 210, 225, 0.6);
+  backdrop-filter: blur(8px);
+  position: relative;
+}
+
+/* Section Title */
+#profile h2 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #2c3e50;
+  text-align: center;
+  margin-bottom: 40px;
+  position: relative;
+  letter-spacing: 0.5px;
+}
+
+#profile h2::after {
+  content: "";
+  display: block;
+  width: 70px;
+  height: 4px;
+  background: linear-gradient(90deg, #3498db, #8e44ad);
+  margin: 14px auto 0;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(52,152,219,0.4);
+}
+
+/* Profile Details Card */
+#profile p {
+  font-size: 16px;
+  margin: 18px 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #fdfefe, #f7f9fb);
+  transition: all 0.35s ease;
+  border: 1px solid rgba(220, 230, 240, 0.9);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Hover effect with subtle shine */
+#profile p:hover {
+  background: linear-gradient(135deg, #eef5fb, #ffffff);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+#profile p::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -60px;
+  width: 50px; height: 100%;
+  background: linear-gradient(90deg, rgba(255,255,255,0.25), transparent);
+  transform: skewX(-20deg);
+  transition: 0.6s;
+}
+
+#profile p:hover::before {
+  left: 120%;
+}
+
+/* Labels */
+#profile p strong {
+  width: 180px;
+  min-width: 180px;
+  font-weight: 600;
+  color: #34495e;
+  font-size: 15px;
+}
+
+/* Values */
+#profile span {
+  flex-grow: 1;
+  color: #2c3e50;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+</style>
+
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="nav-section">
+    <h2><strong>Leadership's Dashboard</strong></h2>
+    <a href="#" class="nav-link active" onclick="showSection('home', event)"><i class="fas fa-home"></i> Home</a>
+    <a href="#" class="nav-link" onclick="showSection('profile', event)"><i class="fas fa-user-circle"></i> Profile</a>
+    <a href="#" class="nav-link" onclick="showSection('projects', event)"><i class="fas fa-check-circle"></i> Approvals</a>
+    <a href="#" class="nav-link" onclick="showSection('approvalDetails', event)"><i class="fas fa-info-circle"></i> Approval Details</a>
+  </div>
+  <a href="#" class="nav-link logout-link" onclick="openLogoutModal()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+<!-- Home -->
+<div id="home" class="section active">
+  <h1 style="margin-bottom: 30px; font-size: 34px; color:#2c3e50;">Welcome Leader</h1>
+
+  <!-- Dashboard Summary Cards -->
+  <div class="cards-container" style="
+      display: grid; 
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); 
+      gap: 25px; 
+      margin-bottom: 30px;
+  ">
+
+<!-- Pending Tasks Card -->
+<div class="card" 
+     style="display:flex; align-items:center; gap:20px; background:linear-gradient(135deg,#f39c12,#f1c40f); color:#fff; padding:25px; border-radius:18px; box-shadow:0 10px 25px rgba(0,0,0,0.25); transition: transform 0.3s, box-shadow 0.3s; cursor:pointer; min-height:120px;" 
+     onmouseover="this.style.transform='translateY(-7px)'; this.style.boxShadow='0 15px 30px rgba(0,0,0,0.35)';" 
+     onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.25)';"
+     onclick="showSection('projects', event)">
+  <i class="fas fa-tasks fa-3x" style="color: #fff;"></i>
+  <div>
+    <h3 style="margin:0; font-size:24px; font-weight:600;">Pending Tasks</h3>
+    <p id="pendingCountCard" style="font-size:36px; font-weight:700; margin-top:5px;">0</p>
+  </div>
+</div>
+
+<!-- Deadlines Today Card -->
+<div class="card" 
+     style="display:flex; align-items:center; gap:20px; background:linear-gradient(135deg,#e74c3c,#c0392b); color:#fff; padding:25px; border-radius:18px; box-shadow:0 10px 25px rgba(0,0,0,0.25); transition: transform 0.3s, box-shadow 0.3s; cursor:pointer; min-height:120px;" 
+     onmouseover="this.style.transform='translateY(-7px)'; this.style.boxShadow='0 15px 30px rgba(0,0,0,0.35)';" 
+     onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.25)';"
+     onclick="showSection('projects', event)">
+  <i class="fas fa-calendar-day fa-3x" style="color: #fff;"></i>
+  <div>
+    <h3 style="margin:0; font-size:24px; font-weight:600;">Deadlines Today</h3>
+    <p id="deadlineTodayCard" style="font-size:36px; font-weight:700; margin-top:5px;">0</p>
+  </div>
+</div>
+
+
+  </div>
+</div>
+
+<!-- Profile Section -->
+ <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"> -->
+<div id="profile" class="section">
+  <h2>Profile</h2>
+  <p><strong>Name:</strong> <span id="profileName"></span></p>
+  <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+  <p><strong>Contact:</strong> <span id="profileContact"></span></p>
+  <p><strong>Location:</strong> <span id="profileLocation"></span></p>
+  <p><strong>DOB:</strong> <span id="profileDob"></span></p>
+  <p><strong>Gender:</strong> <span id="profileGender"></span></p>
+  <p><strong>Qualification:</strong> <span id="profileQualification"></span></p>
+  <p><strong>Company:</strong> <span id="profileCompany"></span></p>
+  <p><strong>Branch:</strong> <span id="profileBranch"></span></p>
+  <p><strong>Designation:</strong> <span id="profileDesignation"></span></p>
+</div>
+
+  <!-- Approval Details -->
+  <div id="approvalDetails" class="section">
+    <h1>
+      Approval Details
+      <button class="download-btn" onclick="downloadReport()">
+        <i class="fas fa-download"></i> Download Report
+      </button>
+    </h1>
+
+    <!-- Search Bar -->
+    <div style="margin: 15px 0;">
+      <input type="text" id="searchCompany" placeholder="Search by company..." oninput="filterTableByCompany()">
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Project Name & Status</th>
+            <th>Company</th>
+            <th>Branch</th>
+            <th>Budget</th>
+            <th>Details</th>
+            <th>Approval Date & Time</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="approvalTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Approvals (Cards) -->
+  <div id="projects" class="section">
+    <h1>Approvals</h1>
+    <div id="approvedProjectsList" class="cards-container"></div>
+  </div>
+</div>
+
+<!-- Logout Modal -->
+<div id="logoutModal" class="modal">
+  <div class="modal-content">
+    <h3>Are you sure you want to logout?</h3>
+    <div class="modal-buttons">
+      <button class="confirm" onclick="logout()">Yes</button>
+      <button class="cancel" onclick="closeLogoutModal()">No</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+/* -----------------------------
+   Utility: Escape HTML
+----------------------------- */
+function escapeHtml(str) {
+  if (str === undefined || str === null) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+}
+
+/* -----------------------------
+   Load User Profile
+----------------------------- */
+function loadUserProfile() {
+  const user = JSON.parse(localStorage.getItem("loggedInUser"));
+  if (!user) {
+    alert("No user logged in.");
+    window.location.href = "login.html";
+    return;
+  }
+
+  const profileFields = [
+    "Name", "Email", "Contact", "Location", 
+    "Dob", "Gender", "Qualification", 
+    "Company", "Branch", "Designation"
+  ];
+
+  profileFields.forEach(field => {
+    const el = document.getElementById(`profile${field}`);
+    if (el) el.textContent = user[field.toLowerCase()] || '';
+  });
+}
+
+/* -----------------------------
+   UI Navigation
+----------------------------- */
+function showSection(sectionId, event) {
+  if (event) event.preventDefault();
+
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+
+  // Remove active from all nav links
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+  // Show selected section
+  const section = document.getElementById(sectionId);
+  if (section) section.classList.add('active');
+
+  // Mark the clicked nav link as active
+  if (event && event.currentTarget) event.currentTarget.classList.add('active');
+
+  // Load profile only for profile section
+  if (sectionId === "profile") loadUserProfile();
+}
+
+/* -----------------------------
+   Logout
+----------------------------- */
+function openLogoutModal() {
+  document.getElementById("logoutModal").style.display = "block";
+}
+
+function closeLogoutModal() {
+  document.getElementById("logoutModal").style.display = "none";
+}
+
+function logout() {
+  closeLogoutModal();
+  localStorage.removeItem("loggedInUser");
+  alert("Logged out!");
+  window.location.href = "login.html";
+}
+
+window.onclick = e => {
+  if (e.target === document.getElementById("logoutModal")) closeLogoutModal();
+};
+
+/* -----------------------------
+   Sample Data Seeding
+----------------------------- */
+(function seedSampleData() {
+  if (!localStorage.getItem("approvedProjects")) {
+    const sample = [
+      {
+        projectName: "AI Chatbot",
+        status: "Approved ✅",
+        company: "TechCorp",
+        branch: "Hyderabad",
+        budget: 50000,
+        techPeople: 3,
+        techHours: 120,
+        qualPeople: 2,
+        qualHours: 60,
+        requirements: "NLP, Python, React",
+        approvalLastDate: "2025-09-30",
+        approvalDateTime: new Date().toLocaleString()
+      },
+      {
+        projectName: "E-commerce Site",
+        status: "Pending ⏳",
+        company: "ShopEase",
+        branch: "Bangalore",
+        budget: 75000,
+        techPeople: 4,
+        techHours: 150,
+        qualPeople: 2,
+        qualHours: 50,
+        requirements: "Angular, Firebase",
+        approvalLastDate: "2025-10-05"
+      }
+    ];
+    localStorage.setItem("approvedProjects", JSON.stringify(sample));
+  }
+
+  if (!localStorage.getItem("approvalTableProjects")) {
+    localStorage.setItem(
+      "approvalTableProjects",
+      localStorage.getItem("approvedProjects")
+    );
+  }
+})();
+
+/* -----------------------------
+   Pending Count
+----------------------------- */
+function updatePendingCount() {
+  const projects = JSON.parse(localStorage.getItem("approvedProjects")) || [];
+  const today = new Date().toISOString().split('T')[0];
+
+  const pendingCount = projects.length;
+  const deadlineTodayCount = projects.filter(p => p.approvalLastDate === today).length;
+
+  const pendingEl = document.getElementById("pendingCountCard");
+  if (pendingEl) pendingEl.textContent = pendingCount;
+
+  const deadlineEl = document.getElementById("deadlineTodayCard");
+  if (deadlineEl) deadlineEl.textContent = deadlineTodayCount;
+}
+
+/* -----------------------------
+   Render Approved Projects (Cards)
+----------------------------- */
+function renderApprovedProjects() {
+  const container = document.getElementById("approvedProjectsList");
+  const projects = JSON.parse(localStorage.getItem("approvedProjects")) || [];
+  if (!container) return;
+
+  if (projects.length === 0) {
+    container.innerHTML = "<p>No projects yet.</p>";
+    updateApprovalTable();
+    updatePendingCount();
+    return;
+  }
+
+  container.innerHTML = projects.map((p, index) => {
+    const totalPeople = Number(p.techPeople || 0) + Number(p.qualPeople || 0);
+    const totalHours = Number(p.techHours || 0) + Number(p.qualHours || 0);
+
+    let statusBadgeHTML = `<span class="status-badge status-pending">${escapeHtml(p.status)}</span>`;
+    if (p.status === "Approved ✅") statusBadgeHTML = `<span class="status-badge status-approved">${escapeHtml(p.status)}</span>`;
+    if (p.status === "Rejected 🚫") statusBadgeHTML = `<span class="status-badge status-rejected">${escapeHtml(p.status)}</span>`;
+
+    return `<div class="project-card">
+      <div class="project-header">
+        <h3 style="color:#fff;">${escapeHtml(p.projectName || "Untitled")}</h3>
+        ${statusBadgeHTML}
+      </div>
+      <div class="project-body">
+        <p><strong>Company:</strong> ${escapeHtml(p.company || 'N/A')}</p>
+        <p><strong>Branch:</strong> ${escapeHtml(p.branch || 'N/A')}</p>
+        <p><strong>Budget:</strong> ₹${escapeHtml(p.budget || 'N/A')}</p>
+        <p><strong>Technical Dept:</strong> ${escapeHtml(p.techPeople || 0)} People, ${escapeHtml(p.techHours || 0)} Hours</p>
+        <p><strong>Qualitative Dept:</strong> ${escapeHtml(p.qualPeople || 0)} People, ${escapeHtml(p.qualHours || 0)} Hours</p>
+        <p><strong>Overall:</strong> ${escapeHtml(totalPeople)} People, ${escapeHtml(totalHours)} Hours</p>
+        <p><strong>Approval Last Date:</strong> ${escapeHtml(p.approvalLastDate || 'N/A')}</p>
+        <p class="requirements"><strong>Requirements:</strong> ${escapeHtml(p.requirements || 'No description')}</p>
+        <p><strong>Approval Date/Time:</strong> ${escapeHtml(p.approvalDateTime || 'Not Decided')}</p>
+      </div>
+      <div class="action-buttons">
+        <button class="approve-btn" onclick="approveProject(${index})"><i class="fas fa-check"></i> Approve</button>
+        <button class="reject-btn" onclick="rejectProject(${index})"><i class="fas fa-times"></i> Reject</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateApprovalTable();
+  updatePendingCount();
+}
+
+/* -----------------------------
+   Update Approval Table
+----------------------------- */
+function updateApprovalTable() {
+  const tableBody = document.getElementById("approvalTableBody");
+  const projects = JSON.parse(localStorage.getItem("approvalTableProjects")) || [];
+  if (!tableBody) return;
+
+  tableBody.innerHTML = projects.map((p, index) => {
+    const totalPeople = Number(p.techPeople || 0) + Number(p.qualPeople || 0);
+    const totalHours = Number(p.techHours || 0) + Number(p.qualHours || 0);
+    const dateTime = p.approvalDateTime || '-';
+    const statusClass = p.status === "Approved ✅" ? "status-approved-table" : "";
+
+    return `<tr>
+      <td><strong>${escapeHtml(p.projectName || 'Untitled')}</strong><br>
+          <span class="status-badge-table ${statusClass}">${escapeHtml(p.status || 'Pending ⏳')}</span>
+      </td>
+      <td>${escapeHtml(p.company || 'N/A')}</td>
+      <td>${escapeHtml(p.branch || 'N/A')}</td>
+      <td>₹${escapeHtml(p.budget || 'N/A')}</td>
+      <td>
+        <strong>Technical Dept:</strong> ${escapeHtml(p.techPeople || 0)} People, ${escapeHtml(p.techHours || 0)} Hours<br>
+        <strong>Qualitative Dept:</strong> ${escapeHtml(p.qualPeople || 0)} People, ${escapeHtml(p.qualHours || 0)} Hours<br>
+        <strong>Overall:</strong> ${escapeHtml(totalPeople)} People, ${escapeHtml(totalHours)} Hours<br>
+        <strong>Requirements:</strong> ${escapeHtml(p.requirements || 'No description')}<br>
+        <strong>Approval Last Date:</strong> ${escapeHtml(p.approvalLastDate || 'N/A')}
+      </td>
+      <td>${dateTime}</td>
+      <td><button class="delete-btn" onclick="deleteTableProject(${index})"><i class="fas fa-trash"></i> Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+/* -----------------------------
+   Delete Table Project
+----------------------------- */
+function deleteTableProject(index) {
+  const projects = JSON.parse(localStorage.getItem("approvalTableProjects")) || [];
+  if (!projects[index]) return;
+  if (confirm(`Delete "${projects[index].projectName}" from Approval Details?`)) {
+    projects.splice(index, 1);
+    localStorage.setItem("approvalTableProjects", JSON.stringify(projects));
+    updateApprovalTable();
+  }
+}
+
+/* -----------------------------
+   Approve / Reject Project
+----------------------------- */
+function approveProject(index) {
+  const projects = JSON.parse(localStorage.getItem("approvedProjects")) || [];
+  if (!projects[index]) return;
+  projects[index].status = "Approved ✅";
+  projects[index].approvalDateTime = new Date().toLocaleString();
+  localStorage.setItem("approvedProjects", JSON.stringify(projects));
+  renderApprovedProjects();
+}
+
+function rejectProject(index) {
+  const projects = JSON.parse(localStorage.getItem("approvedProjects")) || [];
+  if (!projects[index]) return;
+  projects[index].status = "Rejected 🚫";
+  projects[index].approvalDateTime = new Date().toLocaleString();
+  localStorage.setItem("approvedProjects", JSON.stringify(projects));
+  renderApprovedProjects();
+}
+
+/* -----------------------------
+   Initialize
+----------------------------- */
+document.addEventListener("DOMContentLoaded", () => {
+  renderApprovedProjects();
+  updatePendingCount();
+  updateApprovalTable();
+});
+</script>
+
+</body>
+</html>

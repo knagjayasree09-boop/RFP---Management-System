@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login & Signup with Firebase</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(120deg, #6C63FF, #42C8F5);
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 40px 35px;
+      border-radius: 15px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 400px;
+      margin-right: 80px;
+      transition: all 0.3s ease;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333333;
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 10px 0;
+      border: 1px solid #dcdcdc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(to right, #6c63ff, #42C8F5);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .switch {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .switch a {
+      color: #6c63ff;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .form {
+      display: none;
+    }
+
+    .form.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Login Form -->
+    <form id="loginForm" class="form active">
+      <h2>Login</h2>
+      <input id="loginEmail" type="email" placeholder="Email" required />
+      <input id="loginPassword" type="password" placeholder="Password" required />
+      <div id="loginError" class="error"></div>
+      <button type="submit">Login</button>
+      <div class="switch">
+        Don’t have an account? <a onclick="toggleForms()">Create Account</a>
+      </div>
+    </form>
+
+    <!-- Signup Form -->
+    <form id="signupForm" class="form">
+      <h2>Create Account</h2>
+      <input id="signupName" type="text" placeholder="Full Name" required />
+      <input id="signupEmail" type="email" placeholder="Email ID" required />
+      <select id="signupDesignation" required>
+        <option value="" disabled selected>Choose Designation</option>
+        <option value="Sales-representative">Sales-representative</option>
+        <option value="Business-Analyst">Business-Analyst</option>
+        <option value="Qualitative-analyst">Qualitative-analyst</option>
+        <option value="Technical-architect">Technical-architect</option>
+        <option value="Leadership">Leadership</option>
+      </select>
+      <input id="signupPassword" type="password" placeholder="Password" required />
+      <div id="signupError" class="error"></div>
+      <button type="submit">Sign Up</button>
+      <div class="switch">
+        Already have an account? <a onclick="toggleForms()">Login</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBnnff9A06H66UvCvNXbCAjpJRP9G-vRIw",
+      authDomain: "login-b5d6d.firebaseapp.com",
+      projectId: "login-b5d6d",
+      storageBucket: "login-b5d6d.appspot.com",
+      messagingSenderId: "647131162501",
+      appId: "1:647131162501:web:4874f8e57669d03b1686ec",
+      measurementId: "G-FTKVQLZ9B1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function toggleForms() {
+      document.getElementById('loginForm').classList.toggle('active');
+      document.getElementById('signupForm').classList.toggle('active');
+      clearErrors();
+    }
+
+    function clearErrors() {
+      document.getElementById('loginError').innerText = '';
+      document.getElementById('signupError').innerText = '';
+    }
+
+    window.toggleForms = toggleForms;
+
+    // Login form
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        // Get user designation from Firestore
+        const docRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+  const userData = docSnap.data();
+  const designation = userData.designation;
+
+  // Save user data to localStorage
+  localStorage.setItem("userName", userData.name);
+  localStorage.setItem("userEmail", userData.email);
+  localStorage.setItem("userDesignation", userData.designation);
+
+  alert("Login successful!");
+
+  // Redirect to dashboard
+  switch (designation) {
+    case "Sales-representative":
+      window.location.href = "sales-dashboard.html";
+      break;
+    case "Business-Analyst":
+      window.location.href = "business-dashboard.html";
+      break;
+    case "Qualitative-analyst":
+      window.location.href = "qualitative-dashboard.html";
+      break;
+    case "Technical-architect":
+      window.location.href = "technical-dashboard.html";
+      break;
+    case "Leadership":
+      window.location.href = "leadership-dashboard.html";
+      break;
+    default:
+      window.location.href = "default-dashboard.html";
+  }
+}
+
+        else {
+          alert("User profile not found.");
+        }
+
+      } catch (error) {
+        const msg = (error.code === "auth/user-not-found" || error.code === "auth/wrong-password")
+          ? "Incorrect email or password"
+          : "Please enter valid details.";
+        document.getElementById('loginError').innerText = msg;
+      }
+    });
+
+    // Signup form
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value.trim();
+      const designation = document.getElementById('signupDesignation').value;
+
+      if (password.length < 8) {
+        document.getElementById('signupError').innerText = "Password must be at least 8 characters long.";
+        return;
+      }
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        // Save additional data in Firestore
+        await setDoc(doc(db, "users", user.uid), {
+          name: name,
+          email: email,
+          designation: designation
+        });
+
+        alert("Account created successfully!");
+        toggleForms();
+
+      } catch (error) {
+        const msg = (error.code === "auth/email-already-in-use")
+          ? "Email already registered."
+          : "Signup failed. Please try again.";
+        document.getElementById('signupError').innerText = msg;
+      }
+    });
+  </script>
+
+</body>
+</html>

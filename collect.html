@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Project</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 50px;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 35px;
+      border-radius: 14px;
+      max-width: 700px;
+      margin: auto;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      color: #1b2a4e;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      border-bottom: 2px solid #1b2a4e;
+      padding-bottom: 10px;
+    }
+
+    label { 
+      display: block; 
+      margin-top: 18px; 
+      font-weight: 600; 
+      color: #1b2a4e;
+      font-size: 15px;
+    }
+
+    input, textarea {
+      width: 80%;
+      display: block;
+      margin: 8px auto;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #aab4c8;
+      font-size: 15px;
+      outline: none;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #1b2a4e;
+      box-shadow: 0 0 6px rgba(27,42,78,0.3);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      background: #1b2a4e;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s, transform 0.2s;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    button:hover { 
+      background: #243b6b;
+      transform: translateY(-2px);
+    }
+
+    .project-list {
+      margin-top: 35px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .project-card {
+      background: #f9fbff;
+      border: 1px solid #d0d7e6;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .project-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    }
+
+    .project-details {
+      max-width: 70%;
+    }
+
+    .project-details h3 {
+      margin: 0;
+      color: #1b2a4e;
+      font-size: 20px;
+    }
+
+    .project-details p {
+      margin: 8px 0;
+      color: #444;
+      font-size: 15px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .card-actions button {
+      margin-top: 0;
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #fff;
+      border: none;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .send-btn { background: #007bff; }
+    .send-btn:hover { background: #0056b3; }
+
+    .delete-btn { background: #e74c3c; }
+    .delete-btn:hover { background: #c0392b; }
+
+    .resend-btn { background: #ffc107; color: #1b2a4e; }
+    .resend-btn:hover { background: #e0a800; }
+
+    #form1, #form2 { display: none; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Project Requirements</h2>
+    
+    <button onclick="showForm1()" id="createBtn">+ Create Project</button>
+
+    <form id="form1" onsubmit="goToForm2(event)">
+      <label>Company Name:</label>
+      <input type="text" id="companyName" placeholder="Enter company name" required />
+      <label>Project Name:</label>
+      <input type="text" id="projectName" placeholder="Enter project name" required />
+      <button type="submit">Next ➡</button>
+    </form>
+
+    <form id="form2" onsubmit="createProject(event)">
+      <label>Project Requirements:</label>
+      <textarea id="projectRequirements" placeholder="Enter detailed project requirements..." required></textarea>
+      <label>Last Date:</label>
+      <input type="date" id="lastDate" required />
+      <button type="submit">✔ Create Project</button>
+    </form>
+  </div>
+
+  <div class="project-list" id="projectList"></div>
+
+  <!-- <script>
+    window.onload = function() {
+      const savedProjects = JSON.parse(localStorage.getItem("projects")) || [];
+      const sentProjects = JSON.parse(localStorage.getItem("sentProjects")) || [];
+
+      savedProjects.forEach(p => {
+        const isSent = sentProjects.some(
+          s => s.project === p.project && s.company === p.company && s.lastDate === p.lastDate
+        );
+        addProjectCard(p.company, p.project, p.requirements, p.lastDate, isSent);
+      });
+    };
+
+    function showForm1() {
+      document.getElementById("form1").style.display = "block";
+      document.getElementById("createBtn").style.display = "none";
+    }
+
+    function goToForm2(e) {
+      e.preventDefault();
+      document.getElementById("form1").style.display = "none";
+      document.getElementById("form2").style.display = "block";
+    }
+
+    function createProject(e) {
+      e.preventDefault();
+      const company = document.getElementById("companyName").value;
+      const project = document.getElementById("projectName").value;
+      const requirements = document.getElementById("projectRequirements").value;
+      const lastDate = document.getElementById("lastDate").value;
+
+      let projects = JSON.parse(localStorage.getItem("projects")) || [];
+      projects.push({ company, project, requirements, lastDate });
+      localStorage.setItem("projects", JSON.stringify(projects));
+
+      addProjectCard(company, project, requirements, lastDate, false);
+
+      document.getElementById("form1").reset();
+      document.getElementById("form2").reset();
+      document.getElementById("form2").style.display = "none";
+      document.getElementById("createBtn").style.display = "block";
+    }
+
+    function addProjectCard(company, project, requirements, lastDate, isSent) {
+      const projectList = document.getElementById("projectList");
+      const card = document.createElement("div");
+      card.classList.add("project-card");
+
+      const sendBtnHTML = isSent
+        ? `<button class="send-btn" style="background-color:#28a745;" disabled>Sended</button>
+           <button class="send-btn resend-btn" onclick="resendProject('${project}', '${company}', '${lastDate}')">Resend</button>`
+        : `<button class="send-btn" onclick="sendProject('${project}', '${company}', '${lastDate}', this)">Send</button>
+           <button class="send-btn resend-btn" onclick="resendProject('${project}', '${company}', '${lastDate}')">Resend</button>`;
+
+      card.innerHTML = `
+        <div class="project-details">
+          <h3>${project} <span style="font-size:14px; color:#666;">(${company})</span></h3>
+          <p><strong>Requirements:</strong> ${requirements}</p>
+          <p><strong>Last Date:</strong> ${lastDate}</p>
+        </div>
+        <div class="card-actions">
+          ${sendBtnHTML}
+          <button class="delete-btn" onclick="deleteProject('${project}', '${company}', this)">Delete</button>
+        </div>
+      `;
+
+      projectList.appendChild(card);
+    }
+
+    function sendProject(project, company, lastDate, btn) {
+      const projects = JSON.parse(localStorage.getItem("projects")) || [];
+      const sentProjects = JSON.parse(localStorage.getItem("sentProjects")) || [];
+      const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+      const taProjects = JSON.parse(localStorage.getItem("taProjects")) || [];
+
+      const proj = projects.find(p => p.project === project && p.company === company && p.lastDate === lastDate);
+      if (proj) {
+        sentProjects.push(proj);
+        qaProjects.push(proj);
+        taProjects.push(proj);
+        localStorage.setItem("sentProjects", JSON.stringify(sentProjects));
+        localStorage.setItem("qaProjects", JSON.stringify(qaProjects));
+        localStorage.setItem("taProjects", JSON.stringify(taProjects));
+
+        btn.textContent = "Sended";
+        btn.style.backgroundColor = "#28a745";
+        btn.disabled = true;
+        btn.style.cursor = "default";
+
+        alert(`Project "${project}" from ${company} has been sent successfully!`);
+      }
+    }
+
+    function resendProject(project, company, lastDate) {
+      const projects = JSON.parse(localStorage.getItem("projects")) || [];
+      const sentProjects = JSON.parse(localStorage.getItem("sentProjects")) || [];
+      const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+      const taProjects = JSON.parse(localStorage.getItem("taProjects")) || [];
+
+      const proj = projects.find(p => p.project === project && p.company === company && p.lastDate === lastDate);
+      if (proj) {
+        sentProjects.push(proj);
+        qaProjects.push(proj);
+        taProjects.push(proj);
+        localStorage.setItem("sentProjects", JSON.stringify(sentProjects));
+        localStorage.setItem("qaProjects", JSON.stringify(qaProjects));
+        localStorage.setItem("taProjects", JSON.stringify(taProjects));
+
+        alert(`Project "${project}" from ${company} has been resent successfully!`);
+      }
+    }
+
+    function deleteProject(projectName, companyName, btn) {
+      const card = btn.closest(".project-card");
+      card.remove();
+
+      const projects = JSON.parse(localStorage.getItem("projects")) || [];
+      const sentProjects = JSON.parse(localStorage.getItem("sentProjects")) || [];
+      const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+      const taProjects = JSON.parse(localStorage.getItem("taProjects")) || [];
+
+      localStorage.setItem("projects", JSON.stringify(projects.filter(p => !(p.project === projectName && p.company === companyName))));
+      localStorage.setItem("sentProjects", JSON.stringify(sentProjects.filter(p => !(p.project === projectName && p.company === companyName))));
+      localStorage.setItem("qaProjects", JSON.stringify(qaProjects.filter(p => !(p.project === projectName && p.company === companyName))));
+      localStorage.setItem("taProjects", JSON.stringify(taProjects.filter(p => !(p.project === projectName && p.company === companyName))));
+    }
+  </script> -->
+
+  <script>
+window.onload = function() {
+  const savedProjects = JSON.parse(localStorage.getItem("projects")) || [];
+  const sentProjects = JSON.parse(localStorage.getItem("sentProjects")) || [];
+
+  savedProjects.forEach(p => {
+    const isSent = sentProjects.some(
+      s => s.project === p.project && s.company === p.company && s.lastDate === p.lastDate
+    );
+    addProjectCard(p.company, p.project, p.requirements, p.lastDate, isSent);
+  });
+};
+
+// Show Form 1
+function showForm1() {
+  document.getElementById("form1").style.display = "block";
+  document.getElementById("createBtn").style.display = "none";
+}
+
+// Go to Form 2
+function goToForm2(e) {
+  e.preventDefault();
+  document.getElementById("form1").style.display = "none";
+  document.getElementById("form2").style.display = "block";
+}
+
+// Create Project
+function createProject(e) {
+  e.preventDefault();
+
+  const company = document.getElementById("companyName").value;
+  const project = document.getElementById("projectName").value;
+  const requirementsText = document.getElementById("projectRequirements").value;
+  const lastDate = document.getElementById("lastDate").value;
+
+  // Save requirements as an array of objects
+  const requirements = requirementsText ? [{ category: "General", tool: requirementsText, hours: 0, people: 0 }] : [];
+
+  // Save to "projects"
+  let projects = JSON.parse(localStorage.getItem("projects")) || [];
+  projects.push({ company, project, requirements, lastDate });
+  localStorage.setItem("projects", JSON.stringify(projects));
+
+  // Save to QA projects
+  let qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  qaProjects.push({ company, project, requirements, lastDate });
+  localStorage.setItem("qaProjects", JSON.stringify(qaProjects));
+
+  // Save to TA projects
+  let taProjects = JSON.parse(localStorage.getItem("taProjects")) || [];
+  taProjects.push({ company, project, requirements, lastDate });
+  localStorage.setItem("taProjects", JSON.stringify(taProjects));
+
+  addProjectCard(company, project, requirementsText, lastDate, false);
+
+  alert(`Project "${project}" from ${company} created successfully!`);
+
+  document.getElementById("form1").reset();
+  document.getElementById("form2").reset();
+  document.getElementById("form2").style.display = "none";
+  document.getElementById("createBtn").style.display = "block";
+}
+
+// Add Project Card
+function addProjectCard(company, project, requirements, lastDate, isSent) {
+  const projectList = document.getElementById("projectList");
+  const card = document.createElement("div");
+  card.classList.add("project-card");
+
+  const sendBtnHTML = isSent
+    ? `<button class="send-btn" style="background-color:#28a745;" disabled>Sended</button>
+       <button class="send-btn resend-btn" onclick="resendProject('${project}', '${company}', '${lastDate}')">Resend</button>`
+    : `<button class="send-btn" onclick="sendProject('${project}', '${company}', '${lastDate}', this)">Send</button>
+       <button class="send-btn resend-btn" onclick="resendProject('${project}', '${company}', '${lastDate}')">Resend</button>`;
+
+  card.innerHTML = `
+    <div class="project-details">
+      <h3>${project} <span style="font-size:14px; color:#666;">(${company})</span></h3>
+      <p><strong>Requirements:</strong> ${requirements}</p>
+      <p><strong>Last Date:</strong> ${lastDate}</p>
+    </div>
+    <div class="card-actions">
+      ${sendBtnHTML}
+      <button class="delete-btn" onclick="deleteProject('${project}', '${company}', this)">Delete</button>
+    </div>
+  `;
+
+  projectList.appendChild(card);
+}
+
+// Send Project
+function sendProject(project, company, lastDate, btn) {
+  const projects = JSON.parse(localStorage.getItem("projects")) || [];
+  const sentProjects = JSON.parse(localStorage.getItem("sentProjects")) || [];
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  const taProjects = JSON.parse(localStorage.getItem("taProjects")) || [];
+
+  const proj = projects.find(p => p.project === project && p.company === company && p.lastDate === lastDate);
+  if (proj) {
+    sentProjects.push(proj);
+    localStorage.setItem("sentProjects", JSON.stringify(sentProjects));
+
+    if (!qaProjects.some(p => p.project === project && p.company === company && p.lastDate === lastDate)) {
+      qaProjects.push(proj);
+      localStorage.setItem("qaProjects", JSON.stringify(qaProjects));
+    }
+
+    if (!taProjects.some(p => p.project === project && p.company === company && p.lastDate === lastDate)) {
+      taProjects.push(proj);
+      localStorage.setItem("taProjects", JSON.stringify(taProjects));
+    }
+
+    btn.textContent = "Sended";
+    btn.style.backgroundColor = "#28a745";
+    btn.disabled = true;
+    btn.style.cursor = "default";
+
+    alert(`Project "${project}" from ${company} has been sent successfully!`);
+  }
+}
+
+// Resend Project
+function resendProject(project, company, lastDate) {
+  const projects = JSON.parse(localStorage.getItem("projects")) || [];
+  const sentProjects = JSON.parse(localStorage.getItem("sentProjects")) || [];
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  const taProjects = JSON.parse(localStorage.getItem("taProjects")) || [];
+
+  const proj = projects.find(p => p.project === project && p.company === company && p.lastDate === lastDate);
+  if (proj) {
+    sentProjects.push(proj);
+    qaProjects.push(proj);
+    taProjects.push(proj);
+
+    localStorage.setItem("sentProjects", JSON.stringify(sentProjects));
+    localStorage.setItem("qaProjects", JSON.stringify(qaProjects));
+    localStorage.setItem("taProjects", JSON.stringify(taProjects));
+
+    alert(`Project "${project}" from ${company} has been resent successfully!`);
+  }
+}
+
+// Delete Project
+function deleteProject(projectName, companyName, btn) {
+  const card = btn.closest(".project-card");
+  card.remove();
+
+  const projects = JSON.parse(localStorage.getItem("projects")) || [];
+  const sentProjects = JSON.parse(localStorage.getItem("sentProjects")) || [];
+  const qaProjects = JSON.parse(localStorage.getItem("qaProjects")) || [];
+  const taProjects = JSON.parse(localStorage.getItem("taProjects")) || [];
+
+  localStorage.setItem("projects", JSON.stringify(projects.filter(p => !(p.project === projectName && p.company === companyName))));
+  localStorage.setItem("sentProjects", JSON.stringify(sentProjects.filter(p => !(p.project === projectName && p.company === companyName))));
+  localStorage.setItem("qaProjects", JSON.stringify(qaProjects.filter(p => !(p.project === projectName && p.company === companyName))));
+  localStorage.setItem("taProjects", JSON.stringify(taProjects.filter(p => !(p.project === projectName && p.company === companyName))));
+}
+</script>
+
+
+</body>
+</html>

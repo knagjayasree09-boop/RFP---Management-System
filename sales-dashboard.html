@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sales Representative Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background-color: #2f3542;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 20px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    .sidebar h2 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    .sidebar-menu a:hover {
+      background-color: #57606f;
+      transform: translateX(5px);
+    }
+    .sidebar-menu a i {
+      font-size: 18px;
+      width: 25px;
+      text-align: center;
+    }
+    .sidebar-menu a span {
+      flex: 1;
+    }
+    .logout-link {
+      margin-top: auto;
+      background-color: #d63031;
+      border-radius: 8px;
+      text-align: center;
+      padding: 12px 0;
+      transition: all 0.3s ease;
+    }
+    .logout-link:hover {
+      background-color: #c0392b;
+      transform: translateX(5px);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 30px 70px;
+      background-color: #f9fbfc;
+      overflow-y: auto;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+    .card.project-approval {
+      border-left: 5px solid #2ed573;
+      padding: 25px 30px;
+      margin-bottom: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+    .card.project-approval:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+    .card.project-approval h4 { font-size: 22px; margin-bottom: 10px; color: #2f3542; }
+    .card.project-approval p { margin: 8px 0; font-size: 15px; color: #444; }
+    .card.project-approval .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 30px;
+      color: white;
+      margin-top: 10px;
+    }
+    .status-approved { background-color: #2ed573; }
+    .status-awaiting { background-color: #ffa502; }
+    .card.project-approval .btn-delete, 
+    .card.project-approval .btn-approve {
+      margin-top: 15px;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card.project-approval .btn-delete {
+      background-color: #d63031;
+      color: white;
+      margin-right: 10px;
+    }
+    .card.project-approval .btn-delete:hover { background-color: #c0392b; }
+    .card.project-approval .btn-approve {
+      background-color: #0984e3;
+      color: white;
+    }
+    .card.project-approval .btn-approve:hover { background-color: #0652dd; }
+
+    h3, h4 { margin-bottom: 20px; color: #2f3542; font-size: 20px; font-weight: 600; }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      margin-bottom: 18px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    .input-group { position: relative; }
+    .input-group span {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #555;
+    }
+    .input-group input { padding-left: 30px; }
+    button { background-color: #2ed573; border: none; color: white; font-weight: bold; cursor: pointer; }
+    button:hover { background-color: #28a745; }
+    ul { padding-left: 20px; line-height: 1.8; }
+
+    .logout-modal {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      display: none; align-items: center; justify-content: center;
+      z-index: 999;
+    }
+    .modal-content {
+      background: white; padding: 30px;
+      border-radius: 10px; text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .modal-buttons { display: flex; justify-content: center; gap: 20px; }
+    .modal-buttons button { width: 100px; }
+    .btn-no { background-color: #d63031; }
+    .btn-no:hover { background-color: #c0392b; }
+    .btn-yes { background-color: #0984e3; }
+    .btn-yes:hover { background-color: #0652dd; }
+
+    /* Professional Profile Form */
+    .profile-card {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      width: 500px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .profile-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    .profile-form {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      row-gap: 20px;
+      column-gap: 20px;
+      align-items: center;
+    }
+    .profile-form label {
+      font-weight: 600;
+      color: #2f3542;
+      font-size: 16px;
+      text-align: right;
+    }
+    .profile-form div {
+      padding: 12px 15px;
+      background-color: #f7f9fc;
+      border-radius: 10px;
+      border: 1px solid #dcdde1;
+      font-size: 15px;
+      transition: background 0.3s;
+    }
+    .profile-form div:hover { background-color: #e3e8ef; }
+
+    /* Project Requirements Cards */
+    .requirements-container {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .req-card {
+      flex: 1 1 45%;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .req-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+    }
+    .req-card.sent { border-left: 5px solid #0984e3; }
+    .req-card.received { border-left: 5px solid #2ed573; }
+
+    .req-card h4 {
+      font-size: 20px;
+      color: #2f3542;
+      margin-bottom: 12px;
+    }
+    .req-card p {
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .req-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    /* NEW: Template cards for names */
+    .temp-card {
+      background-color: #f7f9fc;       /* plain light card */
+      border: 1px solid #e3e8ef;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      font-weight: 600;                /* bold name */
+      color: #2f3542;                  /* dark text */
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+      cursor: default;
+    }
+    .temp-card:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .temp-card.dark {
+      background-color: #1e3a8a;       /* dark blue */
+      border-color: #1e3a8a;
+      color: #ffffff;                  /* white text */
+    }
+    .temp-card.dark:hover {
+      background-color: #1b357c;       /* slightly darker on hover */
+    }
+
+    /* Project Requirement Buttons */
+.req-btn {
+  flex: 1 1 45%;
+  padding: 100px 22px;   /* increased height */
+  border: none;
+  border-radius: 12px;
+  font-size: 24px;       /* bigger text */
+  font-weight: 700;      /* bold text */
+  color: #fff;           /* white text */
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+  text-align: center;    /* center align text */
+}
+.collect-btn {
+  background-color: #970890;
+  color: #fff;
+}
+.collect-btn:hover {
+  background-color: #970890;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+}
+.received-btn {
+  background-color: #28a745;
+  color: #fff;
+}
+.received-btn:hover {
+  background-color: #28a745;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+}
+ #approvals button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  /* ==============================
+   Profile Section - Modern Professional
+============================== */
+#profile {
+  background: linear-gradient(135deg, #ffffff, #f9fbfd);
+  padding: 50px 45px;
+  border-radius: 24px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+  max-width: 850px;
+  margin: 40px auto;
+  animation: fadeIn 0.5s ease-in-out;
+  border: 1px solid rgba(200, 210, 225, 0.6);
+  backdrop-filter: blur(8px);
+  position: relative;
+}
+
+/* Section Title */
+#profile h2 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #2c3e50;
+  text-align: center;
+  margin-bottom: 40px;
+  position: relative;
+  letter-spacing: 0.5px;
+}
+
+#profile h2::after {
+  content: "";
+  display: block;
+  width: 70px;
+  height: 4px;
+  background: linear-gradient(90deg, #3498db, #8e44ad);
+  margin: 14px auto 0;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(52,152,219,0.4);
+}
+
+/* Profile Details Card */
+#profile p {
+  font-size: 16px;
+  margin: 18px 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #fdfefe, #f7f9fb);
+  transition: all 0.35s ease;
+  border: 1px solid rgba(220, 230, 240, 0.9);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Hover effect with subtle shine */
+#profile p:hover {
+  background: linear-gradient(135deg, #eef5fb, #ffffff);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+#profile p::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -60px;
+  width: 50px; height: 100%;
+  background: linear-gradient(90deg, rgba(255,255,255,0.25), transparent);
+  transform: skewX(-20deg);
+  transition: 0.6s;
+}
+
+#profile p:hover::before {
+  left: 120%;
+}
+
+/* Labels */
+#profile p strong {
+  width: 180px;
+  min-width: 180px;
+  font-weight: 600;
+  color: #34495e;
+  font-size: 15px;
+}
+
+/* Values */
+#profile span {
+  flex-grow: 1;
+  color: #2c3e50;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+  
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h2>Sales Representative's Dashboard</h2>
+  <nav class="sidebar-menu">
+    <a href="#" onclick="showSection('home')"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="#" onclick="showSection('profile')"><i class="fas fa-user"></i><span>Profile</span></a>
+    <a href="#" onclick="showSection('project-requirements')"><i class="fas fa-tasks"></i><span>Project Requirements</span></a>
+    <a href="#" onclick="showSection('project-details')"><i class="fas fa-clipboard-list"></i><span>Project Details</span></a>
+    <a href="#" onclick="showSection('add-project')"><i class="fas fa-plus-circle"></i><span>Add Project</span></a>
+    <a href="#" onclick="showSection('approvals')"><i class="fas fa-check-circle"></i><span>Project Approvals</span></a>
+    <a href="#" class="logout-link" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+  </nav>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <!-- Home -->
+  <div id="home" class="section active">
+    <div class="card">
+      <h3 id="homeWelcome"></h3>
+      <p>You are logged in as a <strong>Sales Representative</strong>.</p>
+      <p>Select an option from the sidebar to get started.</p>
+    </div>
+  </div>
+
+<!-- Profile Section -->
+<div id="profile" class="section">
+  <h2>Profile</h2>
+  <p><strong>Name:</strong> <span id="profileName"></span></p>
+  <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+  <p><strong>Contact:</strong> <span id="profileContact"></span></p>
+  <p><strong>Location:</strong> <span id="profileLocation"></span></p>
+  <p><strong>DOB:</strong> <span id="profileDob"></span></p>
+  <p><strong>Gender:</strong> <span id="profileGender"></span></p>
+  <p><strong>Qualification:</strong> <span id="profileQualification"></span></p>
+  <p><strong>Company:</strong> <span id="profileCompany"></span></p>
+  <p><strong>Branch:</strong> <span id="profileBranch"></span></p>
+  <p><strong>Designation:</strong> <span id="profileDesignation"></span></p>
+
+  <div style="text-align:center; margin-top:20px;">
+    <button onclick="enableProfileEdit()">Edit Profile</button>
+  </div>
+</div>
+
+<!-- Project Requirements -->
+<div id="project-requirements" class="section">
+  <div class="card">
+    <h3>Project Requirements</h3>
+    <div class="requirements-container">
+      <!-- Collect Requirements Button -->
+      <button class="req-btn collect-btn" onclick="window.location.href='collect.html'">
+        Collect Requirements
+      </button>
+
+      <!-- Received Requirements Button -->
+      <button class="req-btn received-btn" onclick="window.location.href='received.html'">
+        Received Requirements
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Project Details -->
+<div id="project-details" class="section">
+  <div class="card">
+    <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 20px;">
+      <h3>Project Details</h3>
+      <button onclick="downloadReport()" style="padding:10px 20px; background:#0984e3; color:white; border:none; border-radius:8px; cursor:pointer;">Download Report</button>
+    </div>
+
+    <!-- Search Bar -->
+    <input type="text" id="searchCompany" placeholder="Search by Company Name..." 
+           style="padding:10px 15px; width: 100%; border-radius:8px; border:1px solid #ccc; margin-bottom:20px;" 
+           onkeyup="searchProjects()">
+
+    <table id="projectsTable" style="width:100%; border-collapse: collapse;">
+      <thead>
+        <tr style="background-color:#293844; color:white;">
+          <th style="padding:10px; border:1px solid #ccc;">Project Name</th>
+          <th style="padding:10px; border:1px solid #ccc;">Company</th>
+          <th style="padding:10px; border:1px solid #ccc;">Branch</th>
+          <th style="padding:10px; border:1px solid #ccc;">Budget (₹)</th>
+          <th style="padding:10px; border:1px solid #ccc;">Client Approached</th>
+          <th style="padding:10px; border:1px solid #ccc;">Project End</th>
+          <th style="padding:10px; border:1px solid #ccc;">Approval Last Date</th>
+          <th style="padding:10px; border:1px solid #ccc;">Requirements</th>
+          <th style="padding:10px; border:1px solid #ccc;">Tech People</th>
+          <th style="padding:10px; border:1px solid #ccc;">Tech Hours</th>
+          <th style="padding:10px; border:1px solid #ccc;">Qual People</th>
+          <th style="padding:10px; border:1px solid #ccc;">Qual Hours</th>
+          <th style="padding:10px; border:1px solid #ccc;">Status</th>
+          <th style="padding:10px; border:1px solid #ccc;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="projectsTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Project -->
+<div id="add-project" class="section">
+  <div class="card">
+    <h3>Add New Project</h3>
+    <form onsubmit="addProject(event)">
+      <label for="companySelect">Company Name:</label>
+      <select id="companySelect" onchange="checkCompanySelection()" required>
+        <option value="" disabled selected>Select a company</option>
+        <option value="TCS">TCS</option>
+        <option value="Microsoft">Microsoft</option>
+        <option value="Google">Google</option>
+        <option value="Infosys">Infosys</option>
+        <option value="Accenture">Accenture</option>
+        <option value="HCL Technologies">HCL Technologies</option>
+        <option value="Deloitte">Deloitte</option>
+        <option value="Genpact">Genpact</option>
+        <option value="Cognizant">Cognizant</option>
+        <option value="Wipro">Wipro</option>
+        <option value="Capgemini">Capgemini</option>
+        <option value="Tech Mahindra">Tech Mahindra</option>
+        <option value="Dell">Dell</option>
+        <option value="Other">Other</option>
+      </select>
+      <input type="text" id="customCompany" placeholder="Enter company name" style="display: none;" />
+
+      <label for="branchSelect">Company Branch:</label>
+      <select id="branchSelect" onchange="checkBranchSelection()" required>
+        <option value="" disabled selected>Select branch</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Bengaluru">Bengaluru</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Pune">Pune</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Other">Other</option>
+      </select>
+      <input type="text" id="customBranch" placeholder="Enter branch name" style="display: none;" />
+
+      <input type="text" id="projectName" placeholder="Project Name" required />
+      <textarea id="projectRequirements" placeholder="Client Requirements" required></textarea>
+
+      <!-- Technical Department -->
+      <h4>Technical Department</h4>
+      <div class="input-group">
+        <input type="number" id="techPeople" placeholder="Total People Required" min="1" required />
+      </div>
+      <div class="input-group">
+        <input type="number" id="techHours" placeholder="Total Hours Required" min="1" required />
+      </div>
+
+      <!-- Qualitative Department -->
+      <h4>Qualitative Department</h4>
+      <div class="input-group">
+        <input type="number" id="qualPeople" placeholder="Total People Required" min="1" required />
+      </div>
+      <div class="input-group">
+        <input type="number" id="qualHours" placeholder="Total Hours Required" min="1" required />
+      </div>
+
+      <div class="input-group">
+        <span>₹</span>
+        <input type="number" id="clientBudget" placeholder="Client Budget (INR)" required />
+      </div>
+
+      <label for="approachedDate">Client Approached Date:</label>
+      <input type="date" id="approachedDate" required />
+
+      <label for="endDate">Project End Date:</label>
+      <input type="date" id="endDate" required />
+
+      <!-- New Field: Approval Last Date -->
+      <label for="approvalLastDate">Approval Last Date:</label>
+      <input type="date" id="approvalLastDate" required />
+
+      <button type="submit">Add Project</button>
+    </form>
+  </div>
+</div>
+
+<!-- Approvals Section -->
+<div id="approvals" class="section">
+  <div class="card">
+    <h3>Project Approvals</h3>
+
+    <!-- Buttons -->
+    <div style="display:flex; gap:30px; margin-bottom:30px; flex-wrap: wrap; justify-content: center;">
+      
+      <!-- Sent Projects -->
+      <button id="btnSent"
+              onclick="window.location.href='sent-projects.html'"
+              style="flex:1 1 40%; min-width:300px; padding:60px 0; background:#0984e3; color:white; 
+                     border:none; border-radius:15px; cursor:pointer; font-size:16px; font-weight:600; 
+                     text-align:center; box-shadow:0 6px 12px rgba(0,0,0,0.15); transition:all 0.3s ease;">
+        Awaiting for Approval Projects
+      </button>
+
+      <!-- Received Projects -->
+      <button id="btnReceived"
+              onclick="window.location.href='received-projects.html'"
+              style="flex:1 1 40%; min-width:300px; padding:60px 0; background:#2ed573; color:white; 
+                     border:none; border-radius:15px; cursor:pointer; font-size:16px; font-weight:600; 
+                     text-align:center; box-shadow:0 6px 12px rgba(0,0,0,0.15); transition:all 0.3s ease;">
+        Received Projects
+      </button>
+    </div>
+
+    <!-- Project list container -->
+    <div id="approvalsList"></div>
+  </div>
+</div>
+
+
+<!-- Logout Modal -->
+<div class="logout-modal" id="logoutModal">
+  <div class="modal-content">
+    <h3>Are you sure you want to logout?</h3>
+    <div class="modal-buttons">
+      <button class="btn-yes" onclick="confirmLogout()">Yes</button>
+      <button class="btn-no" onclick="cancelLogout()">No</button>
+    </div>
+  </div>
+</div>
+
+<!--  
+<script>
+// ------------------ User & Profile ------------------
+document.addEventListener("DOMContentLoaded", () => {
+  let user = JSON.parse(localStorage.getItem("loggedInUser")) || {
+    name: "Jack",
+    email: "jack@example.com",
+    designation: "Sales Representative"
+  };
+
+  if (!localStorage.getItem("loginTime")) {
+    localStorage.setItem("loginTime", new Date().toISOString());
+  }
+  const loginTime = new Date(localStorage.getItem("loginTime"));
+
+  document.getElementById("homeWelcome").innerText = `Welcome, ${user.name}`;
+  document.getElementById("profileInfo").innerHTML = `
+    <label>Name:</label><div>${user.name}</div>
+    <label>Email:</label><div>${user.email}</div>
+    <label>Designation:</label><div>${user.designation}</div>
+    <label>Login Date:</label><div>${loginTime.toLocaleDateString()}</div>
+    <label>Login Time:</label><div>${loginTime.toLocaleTimeString()}</div>
+  `;
+
+  if (!localStorage.getItem("sentRequirements")) localStorage.setItem("sentRequirements", JSON.stringify([]));
+  if (!localStorage.getItem("receivedRequirements")) localStorage.setItem("receivedRequirements", JSON.stringify([]));
+
+  renderRequirements();
+  renderApprovals();
+  renderProjectDetails();
+});
+
+// ------------------ Sidebar Navigation ------------------
+function showSection(sectionId) {
+  document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+  document.getElementById(sectionId).classList.add("active");
+}
+
+// ------------------ Project Requirements ------------------
+function renderRequirements() {
+  const sentContainer = document.getElementById("sentRequirements");
+  const receivedContainer = document.getElementById("receivedRequirements");
+
+  const sent = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  const received = JSON.parse(localStorage.getItem("receivedRequirements")) || [];
+
+  if (sentContainer) sentContainer.innerHTML = sent.map(s => `<div class="temp-card">${s.projectName}</div>`).join('');
+  if (receivedContainer) receivedContainer.innerHTML = received.map(r => `<div class="temp-card dark">${r.projectName}</div>`).join('');
+}
+
+// ------------------ Project Approvals ------------------
+let currentApprovalType = 'sent';
+function renderApprovals() {
+  const container = document.getElementById("approvalsList");
+  if (!container) return;
+
+  const projects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+
+  container.innerHTML = projects.map(p => `
+    <div class="card project-approval">
+      <h4>${p.projectName}</h4>
+      <p><strong>Company:</strong> ${p.company}</p>
+      <p><strong>Branch:</strong> ${p.branch}</p>
+      <p><strong>Budget:</strong> ₹${p.budget || 'N/A'}</p>
+      <p><strong>Client Approached:</strong> ${p.approachedDate || 'N/A'}</p>
+      <p><strong>Project End:</strong> ${p.endDate || 'N/A'}</p>
+      <p><strong>Approval Last Date:</strong> ${p.approvalLastDate || 'N/A'}</p>
+      <p><strong>Requirements:</strong> ${p.requirements || 'N/A'}</p>
+
+      <h4>Technical Department</h4>
+      <p><strong>Total People Required:</strong> ${p.techPeople || '-'}</p>
+      <p><strong>Total Hours Required:</strong> ${p.techHours || '-'}</p>
+
+      <h4>Qualitative Department</h4>
+      <p><strong>Total People Required:</strong> ${p.qualPeople || '-'}</p>
+      <p><strong>Total Hours Required:</strong> ${p.qualHours || '-'}</p>
+
+      <span class="status-badge ${p.status==="Approved" ? "status-approved" : "status-awaiting"}">
+        ${p.status || 'Awaiting Approval'}
+      </span>
+
+      ${currentApprovalType === 'sent' ? `
+        <div style="margin-top:10px;">
+          <button class="btn-approve" onclick="editProject(${p.id})">Edit</button>
+          <button class="btn-approve" onclick="sendProject(${p.id})">Send</button>
+          <button class="btn-delete" onclick="deleteProject(${p.id})">Delete</button>
+        </div>
+      ` : ''}
+    </div>
+  `).join('');
+}
+
+function showApprovalType(type) {
+  currentApprovalType = type;
+  renderApprovals();
+}
+
+// ------------------ Add Project ------------------
+function addProject(e) {
+  e.preventDefault();
+
+  const company = document.getElementById("companySelect").value === "Other"
+    ? document.getElementById("customCompany").value
+    : document.getElementById("companySelect").value;
+
+  const branch = document.getElementById("branchSelect").value === "Other"
+    ? document.getElementById("customBranch").value
+    : document.getElementById("branchSelect").value;
+
+  const newProject = {
+    id: Date.now(),
+    projectName: document.getElementById("projectName").value,
+    company,
+    branch,
+    requirements: document.getElementById("projectRequirements").value,
+    techPeople: document.getElementById("techPeople").value,
+    techHours: document.getElementById("techHours").value,
+    qualPeople: document.getElementById("qualPeople").value,
+    qualHours: document.getElementById("qualHours").value,
+    budget: document.getElementById("clientBudget").value,
+    approachedDate: document.getElementById("approachedDate").value,
+    endDate: document.getElementById("endDate").value,
+    approvalLastDate: document.getElementById("approvalLastDate") ? document.getElementById("approvalLastDate").value : '',
+    status: "Awaiting Approval"
+  };
+
+  let sentProjects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  sentProjects.push(newProject);
+  localStorage.setItem("sentRequirements", JSON.stringify(sentProjects));
+
+  e.target.reset();
+  document.getElementById("customCompany").style.display = "none";
+  document.getElementById("customBranch").style.display = "none";
+
+  alert("✅ Project added successfully to Sent Projects!");
+  renderApprovals();
+  renderRequirements();
+  renderProjectDetails();
+}
+
+// ------------------ Edit / Send / Delete ------------------
+function deleteProject(id) {
+  let sentProjects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  sentProjects = sentProjects.filter(p => p.id !== id);
+  localStorage.setItem("sentRequirements", JSON.stringify(sentProjects));
+  renderApprovals();
+  renderRequirements();
+  renderProjectDetails();
+}
+
+function editProject(id) {
+  let sentProjects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  const project = sentProjects.find(p => p.id === id);
+  if (!project) return;
+
+  showSection('add-project');
+
+  document.getElementById("companySelect").value = ["Other"].includes(project.company) ? "Other" : project.company;
+  document.getElementById("customCompany").style.display = project.company === "Other" ? "block" : "none";
+  if (project.company === "Other") document.getElementById("customCompany").value = project.company;
+
+  document.getElementById("branchSelect").value = ["Other"].includes(project.branch) ? "Other" : project.branch;
+  document.getElementById("customBranch").style.display = project.branch === "Other" ? "block" : "none";
+  if (project.branch === "Other") document.getElementById("customBranch").value = project.branch;
+
+  document.getElementById("projectName").value = project.projectName;
+  document.getElementById("projectRequirements").value = project.requirements;
+  document.getElementById("techPeople").value = project.techPeople;
+  document.getElementById("techHours").value = project.techHours;
+  document.getElementById("qualPeople").value = project.qualPeople;
+  document.getElementById("qualHours").value = project.qualHours;
+  document.getElementById("clientBudget").value = project.budget;
+  document.getElementById("approachedDate").value = project.approachedDate;
+  document.getElementById("endDate").value = project.endDate;
+  if(document.getElementById("approvalLastDate")) document.getElementById("approvalLastDate").value = project.approvalLastDate || '';
+
+  deleteProject(id);
+}
+
+function sendProject(id) {
+  let sentProjects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  let receivedProjects = JSON.parse(localStorage.getItem("receivedRequirements")) || [];
+
+  const project = sentProjects.find(p => p.id === id);
+  if (!project) return;
+
+  sentProjects = sentProjects.filter(p => p.id !== id);
+  receivedProjects.push(project);
+
+  localStorage.setItem("sentRequirements", JSON.stringify(sentProjects));
+  localStorage.setItem("receivedRequirements", JSON.stringify(receivedProjects));
+
+  renderApprovals();
+  renderRequirements();
+  renderProjectDetails();
+}
+
+// ------------------ Render Received Projects Table ------------------
+function renderProjectDetails() {
+  const tableBody = document.getElementById("projectsTableBody");
+  if (!tableBody) return;
+
+  const receivedProjects = JSON.parse(localStorage.getItem("receivedRequirements")) || [];
+
+  tableBody.innerHTML = receivedProjects.map(p => `
+    <tr>
+      <td style="padding:8px; border:1px solid #ccc;">${p.projectName}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.company}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.branch}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.budget || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.approachedDate || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.endDate || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.approvalLastDate || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.requirements || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.techPeople || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.techHours || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.qualPeople || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.qualHours || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc; color:${p.status==="Approved"?"#2ed573":"#ffa502"};">
+        ${p.status || 'Awaiting Approval'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ------------------ Company & Branch ------------------
+function checkCompanySelection() {
+  const val = document.getElementById("companySelect").value;
+  document.getElementById("customCompany").style.display = val === "Other" ? "block" : "none";
+}
+function checkBranchSelection() {
+  const val = document.getElementById("branchSelect").value;
+  document.getElementById("customBranch").style.display = val === "Other" ? "block" : "none";
+}
+
+// ------------------ Logout Modal ------------------
+function logout() {
+  document.getElementById("logoutModal").style.display = "flex";
+}
+function confirmLogout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+function cancelLogout() {
+  document.getElementById("logoutModal").style.display = "none";
+}
+</script>   -->
+
+<script>
+// ------------------ Global ------------------
+let isEditingProfile = false;
+let currentApprovalType = 'sent';
+
+// ------------------ Page Load ------------------
+document.addEventListener("DOMContentLoaded", () => {
+  loadProfile();
+  loadWelcome();
+
+  if (!localStorage.getItem("sentRequirements")) localStorage.setItem("sentRequirements", JSON.stringify([]));
+  if (!localStorage.getItem("receivedRequirements")) localStorage.setItem("receivedRequirements", JSON.stringify([]));
+
+  renderRequirements();
+  renderApprovals();
+  renderProjectDetails();
+});
+
+// ------------------ Welcome ------------------
+function loadWelcome() {
+  const user = JSON.parse(localStorage.getItem("loggedInUser")) || {name: "Jack"};
+  if (!localStorage.getItem("loginTime")) localStorage.setItem("loginTime", new Date().toISOString());
+  const loginTime = new Date(localStorage.getItem("loginTime"));
+
+  const welcomeEl = document.getElementById("homeWelcome");
+  if (welcomeEl) welcomeEl.innerText = `Welcome, ${user.name}`;
+}
+
+// ------------------ Sidebar Navigation ------------------
+function showSection(sectionId) {
+  document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+  document.getElementById(sectionId).classList.add("active");
+}
+
+// ------------------ Profile ------------------
+function loadProfile() {
+  const user = JSON.parse(localStorage.getItem("loggedInUser")) || {
+    name: "Jack",
+    email: "jack@example.com",
+    contact: "N/A",
+    location: "N/A",
+    dob: "N/A",
+    gender: "N/A",
+    qualification: "N/A",
+    company: "N/A",
+    branch: "N/A",
+    designation: "N/A"
+  };
+
+  const fields = ["Name","Email","Contact","Location","Dob","Gender","Qualification","Company","Branch","Designation"];
+  fields.forEach(field => {
+    const el = document.getElementById(`profile${field}`);
+    if(el) el.innerText = user[field.toLowerCase()] || '';
+  });
+
+  // Optionally update profile info div if you have one
+  const profileInfo = document.getElementById("profileInfo");
+  if(profileInfo){
+    const loginTime = new Date(localStorage.getItem("loginTime"));
+    profileInfo.innerHTML = `
+      <label>Name:</label><div>${user.name}</div>
+      <label>Email:</label><div>${user.email}</div>
+      <label>Designation:</label><div>${user.designation}</div>
+      <label>Login Date:</label><div>${loginTime.toLocaleDateString()}</div>
+      <label>Login Time:</label><div>${loginTime.toLocaleTimeString()}</div>
+    `;
+  }
+}
+
+// ------------------ Edit Profile ------------------
+function enableProfileEdit() {
+  if (isEditingProfile) return;
+  isEditingProfile = true;
+
+  const user = JSON.parse(localStorage.getItem("loggedInUser")) || {};
+  const profileFields = ["Name","Email","Contact","Location","Dob","Gender","Qualification","Company","Branch","Designation"];
+
+  profileFields.forEach(field => {
+    const spanEl = document.getElementById(`profile${field}`);
+    if(spanEl){
+      const value = user[field.toLowerCase()] || '';
+      const input = document.createElement("input");
+      input.type = "text";
+      input.id = `input${field}`;
+      input.value = value;
+      input.style.width = "60%";
+      input.style.padding = "5px 8px";
+      input.style.marginLeft = "10px";
+      spanEl.parentNode.replaceChild(input, spanEl);
+    }
+  });
+
+  const btn = document.querySelector("#profile button");
+  btn.textContent = "Save";
+  btn.onclick = saveProfileEdits;
+}
+
+function saveProfileEdits() {
+  const user = JSON.parse(localStorage.getItem("loggedInUser")) || {};
+  const profileFields = ["Name","Email","Contact","Location","Dob","Gender","Qualification","Company","Branch","Designation"];
+
+  profileFields.forEach(field => {
+    const inputEl = document.getElementById(`input${field}`);
+    if(inputEl){
+      const span = document.createElement("span");
+      span.id = `profile${field}`;
+      span.textContent = inputEl.value;
+      inputEl.parentNode.replaceChild(span, inputEl);
+      user[field.toLowerCase()] = inputEl.value;
+    }
+  });
+
+  localStorage.setItem("loggedInUser", JSON.stringify(user));
+
+  const btn = document.querySelector("#profile button");
+  btn.textContent = "Edit Profile";
+  btn.onclick = enableProfileEdit;
+
+  isEditingProfile = false;
+  alert("✅ Profile updated successfully!");
+  loadWelcome();
+}
+
+// ------------------ Project Requirements ------------------
+function renderRequirements() {
+  const sentContainer = document.getElementById("sentRequirements");
+  const receivedContainer = document.getElementById("receivedRequirements");
+
+  const sent = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  const received = JSON.parse(localStorage.getItem("receivedRequirements")) || [];
+
+  if (sentContainer) sentContainer.innerHTML = sent.map(s => `<div class="temp-card">${s.projectName}</div>`).join('');
+  if (receivedContainer) receivedContainer.innerHTML = received.map(r => `<div class="temp-card dark">${r.projectName}</div>`).join('');
+}
+
+// ------------------ Project Approvals ------------------
+function renderApprovals() {
+  const container = document.getElementById("approvalsList");
+  if (!container) return;
+
+  const projects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  container.innerHTML = projects.map(p => `
+    <div class="card project-approval">
+      <h4>${p.projectName}</h4>
+      <p><strong>Company:</strong> ${p.company}</p>
+      <p><strong>Branch:</strong> ${p.branch}</p>
+      <p><strong>Budget:</strong> ₹${p.budget || 'N/A'}</p>
+      <p><strong>Client Approached:</strong> ${p.approachedDate || 'N/A'}</p>
+      <p><strong>Project End:</strong> ${p.endDate || 'N/A'}</p>
+      <p><strong>Approval Last Date:</strong> ${p.approvalLastDate || 'N/A'}</p>
+      <p><strong>Requirements:</strong> ${p.requirements || 'N/A'}</p>
+      <h4>Technical Department</h4>
+      <p><strong>Total People Required:</strong> ${p.techPeople || '-'}</p>
+      <p><strong>Total Hours Required:</strong> ${p.techHours || '-'}</p>
+      <h4>Qualitative Department</h4>
+      <p><strong>Total People Required:</strong> ${p.qualPeople || '-'}</p>
+      <p><strong>Total Hours Required:</strong> ${p.qualHours || '-'}</p>
+      <span class="status-badge ${p.status==="Approved" ? "status-approved" : "status-awaiting"}">
+        ${p.status || 'Awaiting Approval'}
+      </span>
+      ${currentApprovalType === 'sent' ? `
+        <div style="margin-top:10px;">
+          <button class="btn-approve" onclick="editProject(${p.id})">Edit</button>
+          <button class="btn-approve" onclick="sendProject(${p.id})">Send</button>
+          <button class="btn-delete" onclick="deleteProject(${p.id})">Delete</button>
+        </div>` : ''}
+    </div>
+  `).join('');
+}
+
+function showApprovalType(type) {
+  currentApprovalType = type;
+  renderApprovals();
+}
+
+// ------------------ Add Project ------------------
+function addProject(e) {
+  e.preventDefault();
+  const company = document.getElementById("companySelect").value === "Other"
+    ? document.getElementById("customCompany").value
+    : document.getElementById("companySelect").value;
+
+  const branch = document.getElementById("branchSelect").value === "Other"
+    ? document.getElementById("customBranch").value
+    : document.getElementById("branchSelect").value;
+
+  const newProject = {
+    id: Date.now(),
+    projectName: document.getElementById("projectName").value,
+    company,
+    branch,
+    requirements: document.getElementById("projectRequirements").value,
+    techPeople: document.getElementById("techPeople").value,
+    techHours: document.getElementById("techHours").value,
+    qualPeople: document.getElementById("qualPeople").value,
+    qualHours: document.getElementById("qualHours").value,
+    budget: document.getElementById("clientBudget").value,
+    approachedDate: document.getElementById("approachedDate").value,
+    endDate: document.getElementById("endDate").value,
+    approvalLastDate: document.getElementById("approvalLastDate") ? document.getElementById("approvalLastDate").value : '',
+    status: "Awaiting Approval"
+  };
+
+  let sentProjects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  sentProjects.push(newProject);
+  localStorage.setItem("sentRequirements", JSON.stringify(sentProjects));
+
+  e.target.reset();
+  document.getElementById("customCompany").style.display = "none";
+  document.getElementById("customBranch").style.display = "none";
+
+  alert("✅ Project added successfully to Sent Projects!");
+  renderApprovals();
+  renderRequirements();
+  renderProjectDetails();
+}
+
+// ------------------ Edit / Send / Delete ------------------
+function deleteProject(id) {
+  let sentProjects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  sentProjects = sentProjects.filter(p => p.id !== id);
+  localStorage.setItem("sentRequirements", JSON.stringify(sentProjects));
+  renderApprovals();
+  renderRequirements();
+  renderProjectDetails();
+}
+
+function editProject(id) {
+  let sentProjects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  const project = sentProjects.find(p => p.id === id);
+  if (!project) return;
+
+  showSection('add-project');
+
+  document.getElementById("companySelect").value = project.company === "Other" ? "Other" : project.company;
+  document.getElementById("customCompany").style.display = project.company === "Other" ? "block" : "none";
+  if (project.company === "Other") document.getElementById("customCompany").value = project.company;
+
+  document.getElementById("branchSelect").value = project.branch === "Other" ? "Other" : project.branch;
+  document.getElementById("customBranch").style.display = project.branch === "Other" ? "block" : "none";
+  if (project.branch === "Other") document.getElementById("customBranch").value = project.branch;
+
+  document.getElementById("projectName").value = project.projectName;
+  document.getElementById("projectRequirements").value = project.requirements;
+  document.getElementById("techPeople").value = project.techPeople;
+  document.getElementById("techHours").value = project.techHours;
+  document.getElementById("qualPeople").value = project.qualPeople;
+  document.getElementById("qualHours").value = project.qualHours;
+  document.getElementById("clientBudget").value = project.budget;
+  document.getElementById("approachedDate").value = project.approachedDate;
+  document.getElementById("endDate").value = project.endDate;
+  if(document.getElementById("approvalLastDate")) document.getElementById("approvalLastDate").value = project.approvalLastDate || '';
+
+  deleteProject(id);
+}
+
+function sendProject(id) {
+  let sentProjects = JSON.parse(localStorage.getItem("sentRequirements")) || [];
+  let receivedProjects = JSON.parse(localStorage.getItem("receivedRequirements")) || [];
+
+  const project = sentProjects.find(p => p.id === id);
+  if (!project) return;
+
+  sentProjects = sentProjects.filter(p => p.id !== id);
+  receivedProjects.push(project);
+
+  localStorage.setItem("sentRequirements", JSON.stringify(sentProjects));
+  localStorage.setItem("receivedRequirements", JSON.stringify(receivedProjects));
+
+  renderApprovals();
+  renderRequirements();
+  renderProjectDetails();
+}
+
+// ------------------ Render Received Projects Table ------------------
+function renderProjectDetails() {
+  const tableBody = document.getElementById("projectsTableBody");
+  if (!tableBody) return;
+
+  const receivedProjects = JSON.parse(localStorage.getItem("receivedRequirements")) || [];
+
+  tableBody.innerHTML = receivedProjects.map(p => `
+    <tr>
+      <td style="padding:8px; border:1px solid #ccc;">${p.projectName}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.company}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.branch}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.budget || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.approachedDate || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.endDate || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.approvalLastDate || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.requirements || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.techPeople || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.techHours || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.qualPeople || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc;">${p.qualHours || '-'}</td>
+      <td style="padding:8px; border:1px solid #ccc; color:${p.status==="Approved"?"#2ed573":"#ffa502"};">
+        ${p.status || 'Awaiting Approval'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ------------------ Company & Branch ------------------
+function checkCompanySelection() {
+  const val = document.getElementById("companySelect").value;
+  document.getElementById("customCompany").style.display = val === "Other" ? "block" : "none";
+}
+function checkBranchSelection() {
+  const val = document.getElementById("branchSelect").value;
+  document.getElementById("customBranch").style.display = val === "Other" ? "block" : "none";
+}
+
+// ------------------ Logout Modal ------------------
+function logout() {
+  document.getElementById("logoutModal").style.display = "flex";
+}
+function confirmLogout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+function cancelLogout() {
+  document.getElementById("logoutModal").style.display = "none";
+}
+</script>
+
+
+
+
+</body>
+</html>

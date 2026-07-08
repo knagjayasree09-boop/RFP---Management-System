@@ -1,0 +1,295 @@
+<!-- Requirement Type Modal -->
+<div id="requirementModal" class="modal">
+  <div class="modal-content">
+    <h3>Select Requirement Type</h3>
+    <select id="reqType">
+      <option value="">-- Choose --</option>
+      <option value="manual">Manual Testing</option>
+      <option value="automation">Automation Testing</option>
+      <option value="both">Both</option>
+    </select>
+    <div class="modal-buttons">
+      <button class="confirm" onclick="proceedToDetailForm()">Next</button>
+      <button class="cancel" onclick="closeRequirementModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manual Testing Form -->
+<div id="manualDetailModal" class="modal">
+  <div class="modal-content">
+    <h3>Manual Testing Tools & Techniques</h3>
+    <form id="manualForm">
+      <div class="tool-group">
+        <h3>Test Management</h3>
+        <select name="testManagement">
+          <option value="">--Select Tool--</option>
+          <option>TestRail</option><option>Zephyr</option><option>qTest</option><option>Xray (Jira plugin)</option><option>PractiTest</option><option>TestLink</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Bug / Issue Tracking</h3>
+        <select name="bugTracking">
+          <option value="">--Select Tool--</option>
+          <option>Jira</option><option>Bugzilla</option><option>MantisBT</option><option>Redmine</option><option>YouTrack</option><option>Trac</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Collaboration & Documentation</h3>
+        <select name="collab">
+          <option value="">--Select Tool--</option>
+          <option>Confluence</option><option>Trello</option><option>Asana</option><option>Monday.com</option><option>Microsoft Teams</option><option>Slack</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Exploratory & Session-Based Testing</h3>
+        <select name="exploratory">
+          <option value="">--Select Tool--</option>
+          <option>Testpad</option><option>Xray Exploratory App</option><option>Rapid Reporter</option><option>Session Tester</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button type="button" onclick="submitManualForm()">Save</button>
+        <button type="button" class="cancel" onclick="closeManualDetailModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Automation Testing Form -->
+<div id="automationDetailModal" class="modal">
+  <div class="modal-content">
+    <h3>Automation Testing Tools & Techniques</h3>
+    <form id="automationForm">
+      <div class="tool-group">
+        <h3>UI Automation</h3>
+        <select name="uiAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Selenium</option><option>Cypress</option><option>Playwright</option>
+          <option>Katalon Studio</option><option>TestComplete</option><option>Ranorex</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>API Automation</h3>
+        <select name="apiAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Postman</option><option>RestAssured</option><option>SoapUI</option>
+          <option>Karate</option><option>Newman</option><option>Pact</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Performance & Load Testing</h3>
+        <select name="performanceTesting">
+          <option value="">--Select Tool--</option>
+          <option>Apache JMeter</option><option>Gatling</option><option>LoadRunner</option>
+          <option>Locust</option><option>k6</option><option>BlazeMeter</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Mobile Automation</h3>
+        <select name="mobileAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Appium</option><option>Espresso (Android)</option><option>XCUITest (iOS)</option>
+          <option>Detox (React Native apps)</option><option>Perfecto</option><option>Kobiton</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Security Testing</h3>
+        <select name="securityTesting">
+          <option value="">--Select Tool--</option>
+          <option>OWASP ZAP</option><option>Burp Suite</option><option>Nessus</option>
+          <option>Acunetix</option><option>Veracode</option><option>Fortify</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>CI/CD</h3>
+        <select name="ciCd">
+          <option value="">--Select Tool--</option>
+          <option>Jenkins</option><option>CircleCI</option><option>Bamboo</option>
+          <option>GitLab CI/CD</option><option>Travis CI</option><option>Azure DevOps</option><option>GitHub Actions</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button type="button" onclick="submitAutomationForm()">Save</button>
+        <button type="button" class="cancel" onclick="closeAutomationDetailModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Both Manual + Automation Testing Form -->
+<div id="bothDetailModal" class="modal">
+  <div class="modal-content">
+    <h3>Manual + Automation Testing Tools & Techniques</h3>
+    <form id="bothForm">
+      <!-- Manual Tools -->
+      <div class="tool-group">
+        <h3>Test Management</h3>
+        <select name="testManagement">
+          <option value="">--Select Tool--</option>
+          <option>TestRail</option><option>Zephyr</option><option>qTest</option>
+          <option>Xray (Jira plugin)</option><option>PractiTest</option><option>TestLink</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Bug / Issue Tracking</h3>
+        <select name="bugTracking">
+          <option value="">--Select Tool--</option>
+          <option>Jira</option><option>Bugzilla</option><option>MantisBT</option>
+          <option>Redmine</option><option>YouTrack</option><option>Trac</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Collaboration & Documentation</h3>
+        <select name="collab">
+          <option value="">--Select Tool--</option>
+          <option>Confluence</option><option>Trello</option><option>Asana</option>
+          <option>Monday.com</option><option>Microsoft Teams</option><option>Slack</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Exploratory & Session-Based Testing</h3>
+        <select name="exploratory">
+          <option value="">--Select Tool--</option>
+          <option>Testpad</option><option>Xray Exploratory App</option>
+          <option>Rapid Reporter</option><option>Session Tester</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+
+      <!-- Automation Tools -->
+      <div class="tool-group">
+        <h3>UI Automation</h3>
+        <select name="uiAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Selenium</option><option>Cypress</option><option>Playwright</option>
+          <option>Katalon Studio</option><option>TestComplete</option><option>Ranorex</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>API Automation</h3>
+        <select name="apiAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Postman</option><option>RestAssured</option><option>SoapUI</option>
+          <option>Karate</option><option>Newman</option><option>Pact</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Performance & Load Testing</h3>
+        <select name="performanceTesting">
+          <option value="">--Select Tool--</option>
+          <option>Apache JMeter</option><option>Gatling</option><option>LoadRunner</option>
+          <option>Locust</option><option>k6</option><option>BlazeMeter</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Mobile Automation</h3>
+        <select name="mobileAutomation">
+          <option value="">--Select Tool--</option>
+          <option>Appium</option><option>Espresso (Android)</option><option>XCUITest (iOS)</option>
+          <option>Detox (React Native apps)</option><option>Perfecto</option><option>Kobiton</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>Security Testing</h3>
+        <select name="securityTesting">
+          <option value="">--Select Tool--</option>
+          <option>OWASP ZAP</option><option>Burp Suite</option><option>Nessus</option>
+          <option>Acunetix</option><option>Veracode</option><option>Fortify</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+      <div class="tool-group">
+        <h3>CI/CD</h3>
+        <select name="ciCd">
+          <option value="">--Select Tool--</option>
+          <option>Jenkins</option><option>CircleCI</option><option>Bamboo</option>
+          <option>GitLab CI/CD</option><option>Travis CI</option><option>Azure DevOps</option><option>GitHub Actions</option>
+        </select>
+        <div class="hours-people">
+          <input type="number" placeholder="Hours Required" min="0"/>
+          <input type="number" placeholder="People Required" min="0"/>
+        </div>
+      </div>
+
+      <div class="modal-buttons">
+        <button type="button" onclick="submitBothForm()">Save</button>
+        <button type="button" class="cancel" onclick="closeBothDetailModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

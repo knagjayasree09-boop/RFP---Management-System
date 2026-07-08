@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login & Signup</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background: url("images/bg2.jpg") no-repeat center center/cover;
+      position: relative;
+    }
+
+    /* Overlay */
+    .overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0);
+      transition: background 1s ease;
+      z-index: 1;
+    }
+    .overlay.dimmed { background: rgba(0,0,0,0.4); }
+
+    /* Container */
+    .container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      padding: 20px 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 450px;
+      min-height: 350px;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s ease, transform 1s ease, max-width 0.5s ease, min-height 0.5s ease;
+    }
+    .container.show { opacity: 1; transform: translateY(0); }
+    .container.signup-active {
+      max-width: 800px;
+      min-height: 400px;
+    }
+    .signup-form input, .signup-form select { padding: 6px; font-size: 13px; margin: 4px 0; }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 12px;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    /* Input fields */
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      background: transparent !important;
+      color: #fff;
+      outline: none;
+    }
+    input::placeholder { color: rgba(255,255,255,0.7); font-weight: normal; }
+    select option { background: #222; color: #fff; }
+
+    /* LOGIN FORM inputs (white background) */
+    .login-form input {
+      background: #fff !important;
+      color: #000;
+      font-weight: normal;
+      border: 1px solid #ccc;
+      margin: 10px 0;
+      padding: 12px;
+      font-size: 15px;
+    }
+    .login-form input::placeholder { color: #666; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #003366;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: 0.3s ease;
+    }
+    button:hover { background: #002244; }
+
+    .switch {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #fff;
+    }
+    .switch a {
+      color: #002244;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .error {
+      color: #ff8080;
+      font-size: 12px;
+      margin-bottom: 5px;
+      text-align: center;
+    }
+
+    .form { display: none; }
+    .form.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 15px;
+    }
+    .grid .full { grid-column: span 2; }
+
+    @media (max-width: 600px) {
+      .container { max-width: 95%; }
+      .grid { grid-template-columns: 1fr; }
+      .grid .full { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+
+  <div class="container" id="formContainer">
+    <!-- Login Form -->
+    <form id="loginForm" class="form login-form active">
+      <h2>Login</h2>
+      <input id="loginEmail" type="email" placeholder="Email" required />
+      <input id="loginPassword" type="password" placeholder="Password" required />
+      <div id="loginError" class="error"></div>
+      <button type="submit">Login</button>
+      <div class="switch">Don’t have an account? <a onclick="toggleForms()">Create Account</a></div>
+    </form>
+
+    <!-- Signup Form -->
+    <form id="signupForm" class="form signup-form">
+      <h2>Create Account</h2>
+      <div class="grid">
+        <input id="signupName" type="text" placeholder="Full Name" required />
+        <input id="signupEmail" type="email" placeholder="Email ID" required />
+        <input id="signupContact" type="tel" placeholder="Contact Number" required />
+        <input id="signupLocation" type="text" placeholder="Location" required />
+        <input id="signupDob" type="text" placeholder="Date of Birth (DD/MM/YYYY)" required />
+        
+        <select id="signupGender" required>
+          <option value="" disabled selected>Select Gender</option>
+          <option>Male</option><option>Female</option><option>Others</option>
+        </select>
+
+        <div>
+          <select id="signupQualification" required>
+            <option value="" disabled selected>Choose Qualification</option>
+            <option>MTech</option><option>BTech</option><option>MCA</option>
+            <option>Bachelor Degree</option><option>Others</option>
+          </select>
+          <input id="otherQualification" type="text" placeholder="Enter Qualification" style="display:none;" />
+        </div>
+
+        <div>
+          <select id="signupCompany" required>
+            <option value="" disabled selected>Choose Company</option>
+            <option>Google</option><option>Infosys</option><option>Accenture</option>
+            <option>Deloitte</option><option>Tech Mahindra</option><option>Genpact</option>
+            <option>Cognizant</option><option>Wipro</option><option>Capgemini</option>
+            <option>Microsoft</option><option>Dell</option><option>Broadridge</option>
+            <option>Others</option>
+          </select>
+          <input id="otherCompany" type="text" placeholder="Enter Company Name" style="display:none;" />
+        </div>
+
+        <div>
+          <select id="signupBranch" required>
+            <option value="" disabled selected>Choose Branch</option>
+            <option>Hyderabad</option><option>Bengaluru</option>
+            <option>Chennai</option><option>Pune</option><option>Mumbai</option>
+            <option>Others</option>
+          </select>
+          <input id="otherBranch" type="text" placeholder="Enter Branch" style="display:none;" />
+        </div>
+
+        <select id="signupDesignation" required>
+          <option value="" disabled selected>Choose Designation</option>
+          <option>Sales Representative</option>
+          <option>Technical Team</option>
+          <option>Qualitative Team</option>
+          <option>Business Analyst</option>
+          <option>Leadership</option>
+        </select>
+
+        <input id="signupPassword" type="password" class="full" placeholder="Password (min 8 chars)" required />
+        <input id="signupConfirmPassword" type="password" class="full" placeholder="Confirm Password" required />
+      </div>
+      <div id="signupError" class="error"></div>
+      <button type="submit">Sign Up</button>
+      <div class="switch">Already have an account? <a onclick="toggleForms()">Login</a></div>
+    </form>
+  </div>
+
+  <!-- Firebase & App Logic
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBnnff9A06H66UvCvNXbCAjpJRP9G-vRIw",
+      authDomain: "login-b5d6d.firebaseapp.com",
+      projectId: "login-b5d6d",
+      storageBucket: "login-b5d6d.appspot.com",
+      messagingSenderId: "647131162501",
+      appId: "1:647131162501:web:4874f8e57669d03b1686ec",
+      measurementId: "G-FTKVQLZ9B1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function toggleForms() {
+      document.getElementById('loginForm').classList.toggle('active');
+      document.getElementById('signupForm').classList.toggle('active');
+      document.getElementById('formContainer').classList.toggle('signup-active');
+      clearErrors();
+      clearInputs();
+    }
+    window.toggleForms = toggleForms;
+
+    function clearErrors() {
+      document.getElementById('loginError').innerText = '';
+      document.getElementById('signupError').innerText = '';
+    }
+    function clearInputs() {
+      document.querySelectorAll("input").forEach(i => i.value = "");
+      document.querySelectorAll("select").forEach(s => s.selectedIndex = 0);
+    }
+
+    // Dynamic "Others"
+    const qualificationSelect = document.getElementById("signupQualification");
+    const otherQualification = document.getElementById("otherQualification");
+    qualificationSelect.addEventListener("change", () => {
+      otherQualification.style.display = (qualificationSelect.value === "Others") ? "block" : "none";
+    });
+
+    const companySelect = document.getElementById("signupCompany");
+    const otherCompany = document.getElementById("otherCompany");
+    companySelect.addEventListener("change", () => {
+      otherCompany.style.display = (companySelect.value === "Others") ? "block" : "none";
+    });
+
+    const branchSelect = document.getElementById("signupBranch");
+    const otherBranch = document.getElementById("otherBranch");
+    branchSelect.addEventListener("change", () => {
+      otherBranch.style.display = (branchSelect.value === "Others") ? "block" : "none";
+    });
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        const docRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          const userData = docSnap.data();
+          localStorage.setItem("loggedInUser", JSON.stringify(userData));
+          alert("Login successful!");
+
+          switch (userData.designation) {
+            case "Sales Representative": window.location.href = "sales-dashboard.html"; break;
+            case "Technical Team": window.location.href = "technical-dashboard.html"; break;
+            case "Qualitative Team": window.location.href = "qualitative-dashboard.html"; break;
+            case "Business Analyst": window.location.href = "business-dashboard.html"; break;
+            case "Leadership": window.location.href = "leadership-dashboard.html"; break;
+            default: window.location.href = "default-dashboard.html";
+          }
+        } else {
+          alert("User profile not found.");
+        }
+      } catch (error) {
+        const msg = (error.code === "auth/user-not-found" || error.code === "auth/wrong-password")
+          ? "Incorrect email or password"
+          : "Please enter valid details.";
+        document.getElementById('loginError').innerText = msg;
+      }
+    });
+
+    // Signup
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const contact = document.getElementById('signupContact').value.trim();
+      const dob = document.getElementById('signupDob').value.trim();
+      const gender = document.getElementById('signupGender').value;
+
+      let qualification = qualificationSelect.value;
+      if (qualification === "Others") qualification = otherQualification.value.trim();
+
+      const location = document.getElementById('signupLocation').value.trim();
+
+      let company = companySelect.value;
+      if (company === "Others") company = otherCompany.value.trim();
+
+      let branch = branchSelect.value;
+      if (branch === "Others") branch = otherBranch.value.trim();
+
+      const password = document.getElementById('signupPassword').value.trim();
+      const confirmPassword = document.getElementById('signupConfirmPassword').value.trim();
+      const designation = document.getElementById('signupDesignation').value;
+
+      if (password.length < 8) {
+        document.getElementById('signupError').innerText = "Password must be at least 8 characters long.";
+        return;
+      }
+      if (password !== confirmPassword) {
+        document.getElementById('signupError').innerText = "Passwords do not match.";
+        return;
+      }
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        const userData = { name, email, contact, dob, gender, qualification, location, company, branch, designation };
+        await setDoc(doc(db, "users", user.uid), userData);
+
+        alert("Account created successfully!");
+        toggleForms();
+      } catch (error) {
+        const msg = (error.code === "auth/email-already-in-use")
+          ? "Email already registered."
+          : "Signup failed. Please try again.";
+        document.getElementById('signupError').innerText = msg;
+      }
+    });
+
+    // Animation on load
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        document.querySelector(".overlay").classList.add("dimmed");
+        document.getElementById("formContainer").classList.add("show");
+      }, 1500);
+    });
+  </script> -->
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBnnff9A06H66UvCvNXbCAjpJRP9G-vRIw",
+  authDomain: "login-b5d6d.firebaseapp.com",
+  projectId: "login-b5d6d",
+  storageBucket: "login-b5d6d.firebasestorage.app",
+  messagingSenderId: "647131162501",
+  appId: "1:647131162501:web:07675f7d3599ec871686ec",
+  measurementId: "G-ZG2MHKB6S6"
+};
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  function toggleForms() {
+    document.getElementById('loginForm').classList.toggle('active');
+    document.getElementById('signupForm').classList.toggle('active');
+    document.getElementById('formContainer').classList.toggle('signup-active');
+    clearErrors();
+    clearInputs();
+  }
+  window.toggleForms = toggleForms;
+
+  function clearErrors() {
+    document.getElementById('loginError').innerText = '';
+    document.getElementById('signupError').innerText = '';
+  }
+  function clearInputs() {
+    document.querySelectorAll("input").forEach(i => i.value = "");
+    document.querySelectorAll("select").forEach(s => s.selectedIndex = 0);
+  }
+
+  // Dynamic "Others"
+  const qualificationSelect = document.getElementById("signupQualification");
+  const otherQualification = document.getElementById("otherQualification");
+  qualificationSelect.addEventListener("change", () => {
+    otherQualification.style.display = (qualificationSelect.value === "Others") ? "block" : "none";
+  });
+
+  const companySelect = document.getElementById("signupCompany");
+  const otherCompany = document.getElementById("otherCompany");
+  companySelect.addEventListener("change", () => {
+    otherCompany.style.display = (companySelect.value === "Others") ? "block" : "none";
+  });
+
+  const branchSelect = document.getElementById("signupBranch");
+  const otherBranch = document.getElementById("otherBranch");
+  branchSelect.addEventListener("change", () => {
+    otherBranch.style.display = (branchSelect.value === "Others") ? "block" : "none";
+  });
+
+  // Login
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      const docRef = doc(db, "users", user.uid);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const userData = docSnap.data();
+        localStorage.setItem("loggedInUser", JSON.stringify(userData));
+        alert("Login successful!");
+
+        switch (userData.designation) {
+          case "Sales Representative": window.location.href = "sales-dashboard.html"; break;
+          case "Technical Team": window.location.href = "technical-dashboard.html"; break;
+          case "Qualitative Team": window.location.href = "qualitative-dashboard.html"; break;
+          case "Business Analyst": window.location.href = "business-dashboard.html"; break;
+          case "Leadership": window.location.href = "leadership-dashboard.html"; break;
+          default: window.location.href = "default-dashboard.html";
+        }
+      } else {
+        alert("User profile not found.");
+      }
+    } catch (error) {
+      const msg = (error.code === "auth/user-not-found" || error.code === "auth/wrong-password")
+        ? "Incorrect email or password"
+        : error.message; // Show exact Firebase error
+      document.getElementById('loginError').innerText = msg;
+      console.log(error);
+    }
+  });
+
+  // Signup
+  document.getElementById('signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const contact = document.getElementById('signupContact').value.trim();
+    const dob = document.getElementById('signupDob').value.trim();
+    const gender = document.getElementById('signupGender').value;
+
+    let qualification = qualificationSelect.value;
+    if (qualification === "Others") qualification = otherQualification.value.trim();
+
+    const location = document.getElementById('signupLocation').value.trim();
+
+    let company = companySelect.value;
+    if (company === "Others") company = otherCompany.value.trim();
+
+    let branch = branchSelect.value;
+    if (branch === "Others") branch = otherBranch.value.trim();
+
+    const password = document.getElementById('signupPassword').value.trim();
+    const confirmPassword = document.getElementById('signupConfirmPassword').value.trim();
+    const designation = document.getElementById('signupDesignation').value;
+
+    if (password.length < 8) {
+      document.getElementById('signupError').innerText = "Password must be at least 8 characters long.";
+      return;
+    }
+    if (password !== confirmPassword) {
+      document.getElementById('signupError').innerText = "Passwords do not match.";
+      return;
+    }
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      const userData = { name, email, contact, dob, gender, qualification, location, company, branch, designation };
+      await setDoc(doc(db, "users", user.uid), userData);
+
+      alert("Account created successfully!");
+      toggleForms();
+    } catch (error) {
+      // Show exact Firebase error instead of generic message
+      document.getElementById('signupError').innerText = error.message;
+      console.log(error);
+    }
+  });
+
+  // Animation on load
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      document.querySelector(".overlay").classList.add("dimmed");
+      document.getElementById("formContainer").classList.add("show");
+    }, 1500);
+  });
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Received Projects</title>
+<style>
+  /* ===== Global Styles ===== */
+  * { box-sizing: border-box; margin:0; padding:0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: linear-gradient(135deg, #e3f2fd, #f8f9fa); color: #333; padding: 40px 20px; }
+  h2 { text-align: center; margin-bottom: 40px; font-size: 2.2rem; font-weight: 700;
+       background: linear-gradient(90deg, #1e3c72, #2a5298);
+       -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  #receivedProjectsList { display: flex; justify-content: center; flex-wrap: wrap; gap: 25px; }
+
+  .card {
+    background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+    border-radius: 18px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    transition: all 0.35s ease; position: relative; width: 100%; max-width: 450px;
+  }
+  .card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+
+  .card-header { background: linear-gradient(90deg, #007bff, #0056b3); color: #fff; padding: 15px 20px; font-size: 1.3rem; font-weight: 600; }
+  .card-body { padding: 20px; }
+  .card-body p { margin: 7px 0; font-size: 0.95rem; color: #444; }
+  .card-body strong { color: #111; }
+  .section-title { margin-top: 12px; margin-bottom: 6px; font-weight: 600; font-size: 1rem; color: #007bff; border-left: 4px solid #007bff; padding-left: 10px; }
+
+  .status-badge { position: absolute; top: 15px; right: 15px; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.4px; box-shadow: 0 4px 8px rgba(0,0,0,0.12); }
+  .status-approved { background: linear-gradient(90deg, #28a745, #218838); color: #fff; }
+  .status-pending { background: linear-gradient(90deg, #ffc107, #e0a800); color: #333; }
+
+  .delete-btn {
+    position: absolute;
+    bottom: 15px;
+    right: 20px;
+    background: #dc3545;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: 0.2s;
+  }
+  .delete-btn:hover { background: #c82333; }
+
+  @media (max-width: 500px) { .card { max-width: 90%; } }
+</style>
+</head>
+<body>
+
+<h2>Received Projects</h2>
+<div id="receivedProjectsList"></div>
+
+<script>
+  let receivedProjects = JSON.parse(localStorage.getItem("receivedRequirements")) || [];
+  const container = document.getElementById("receivedProjectsList");
+
+  function renderProjects() {
+    if (!receivedProjects.length) {
+      container.innerHTML = `<p style="text-align:center; color:#555;">No received projects yet.</p>`;
+      return;
+    }
+
+    container.innerHTML = receivedProjects.map((p, index) => {
+      const techPeople = p.techPeople || 0;
+      const techHours = p.techHours || 0;
+      const qualPeople = p.qualPeople || 0;
+      const qualHours = p.qualHours || 0;
+      const overallPeople = techPeople + qualPeople;
+      const overallHours = techHours + qualHours;
+
+      return `
+        <div class="card">
+          <div class="card-header">${p.projectName || "Untitled Project"}</div>
+          <span class="status-badge ${p.status==="Approved ✅"?"status-approved":"status-pending"}">
+            ${p.status || "Pending"}
+          </span>
+          <div class="card-body">
+            <p><strong>Company:</strong> ${p.company || "N/A"}</p>
+            <p><strong>Branch:</strong> ${p.branch || "N/A"}</p>
+            <p><strong>Budget:</strong> ₹${p.budget?.toLocaleString() || "N/A"}</p>
+
+            <div class="section-title">Technical Dept</div>
+            <p>${techPeople} People, ${techHours} Hours</p>
+
+            <div class="section-title">Qualitative Dept</div>
+            <p>${qualPeople} People, ${qualHours} Hours</p>
+
+            <div class="section-title">Overall</div>
+            <p>${overallPeople} People, ${overallHours} Hours</p>
+
+            <div class="section-title">Approval Last Date</div>
+            <p>${p.approvalLastDate || "Not set"}</p>
+
+            <div class="section-title">Approval Date</div>
+            <p>${p.approvalDateTime || "Not approved yet"}</p>
+
+            <div class="section-title">Requirements</div>
+            <p>${p.requirements || "No details provided"}</p>
+          </div>
+          <button class="delete-btn" onclick="deleteProject(${index})">Delete</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function deleteProject(index) {
+    if (confirm("Are you sure you want to delete this project?")) {
+      receivedProjects.splice(index, 1);
+      localStorage.setItem("receivedRequirements", JSON.stringify(receivedProjects));
+      renderProjects();
+    }
+  }
+
+  renderProjects();
+</script>
+
+</body>
+</html>
